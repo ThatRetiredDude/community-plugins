@@ -1,0 +1,12 @@
+# The pilot uses OWNERS for review. No additional compliance scope or
+# exemptions are configured here. Existing GitHub checks remain required.
+compliance_scope:
+  includes:
+    top_level_projects:
+      applied_project_paths: []
+      project_paths: []
+      by_name: []
+    paths: []
+  excludes:
+    human: []
+    bots: {}

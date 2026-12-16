@@ -1,0 +1,9 @@
+# Keep this list in sync with the default rule in .github/CODEOWNERS.
+# Require a maintainer other than the author for every path.
+[block]
+/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
+
+# Evaluate the top-level README in each plugin. Keep human review for every path.
+# Review the entire diff if a README is part of a mixed change.
+[tempest::evaluate-only]
+/plugins/*/README.md
