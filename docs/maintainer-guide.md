@@ -27,6 +27,21 @@ OpenAI's official Plugins Directory requires a separate review.
   [reporting link](../SECURITY.md) works. Keep vulnerability details private
   during triage and remediation.
 
+## Ownership changes
+
+Ask another maintainer to propose adding you as an owner. On pull requests,
+`Marketplace catalog` compares the target tree with GitHub's proposed merge
+tree. The job fails if the opener adds their own GitHub login to a new pattern
+in `.github/CODEOWNERS`, `CODEOWNERS`, or `docs/CODEOWNERS`. Use logins for
+new assignments. The check cannot verify email aliases and rejects new ones.
+Review team membership and changes to overlapping patterns manually.
+
+The job reads the check from the target parent. If the target lacks the script,
+the job rejects ownership edits until the check is installed. The workflow
+itself still comes from the PR. Require independent review of workflow edits
+and keep `Marketplace catalog` required. Fork approvals and merge conflicts
+can delay the job. Run the regression tests with `npm run test:marketplace:runner`.
+
 ## CI and CLA configuration
 
 Run PR tests only on GitHub-hosted runners with read-only tokens, no repository
