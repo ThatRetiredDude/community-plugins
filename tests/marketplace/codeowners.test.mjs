@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { selfAddition } from "../../scripts/check-codeowners.mjs";
+import { directSelfAddition, selfAddition } from "../../scripts/check-codeowners.mjs";
 
 const primary = ".github/CODEOWNERS";
 const root = "CODEOWNERS";
@@ -53,4 +53,36 @@ test("deleting a higher-priority file can activate an unchanged fallback", () =>
   assert.equal(selfAddition("second", all, fallback), true);
   assert.equal(selfAddition("third", all, fallback), false);
   assert.equal(selfAddition("third", fallback, { [docs]: all[docs] }), true);
+});
+
+test("moderation requires a new exact login on a new pattern for that user", () => {
+  for (const path of [primary, root, docs]) {
+    const after = { ...before, [path]: "*\t@owner @New-User\r\n" };
+    assert.equal(directSelfAddition("new-user", before, after), true, path);
+    assert.equal(directSelfAddition("owner", before, after), false, path);
+  }
+  const expanded = { [primary]: "* @owner\n/.github/ @OWNER # review ✓\n" };
+  assert.equal(directSelfAddition("owner", before, expanded), true);
+});
+
+test("moderation skips moves, deletions and overridden assignments", () => {
+  const fallback = { [docs]: "* @new\n" };
+  const overridden = { [primary]: "* @new\n* @owner\n" };
+  const exposed = { [primary]: "* @NEW\n" };
+  assert.equal(directSelfAddition("new", fallback, exposed), false);
+  assert.equal(directSelfAddition("new", { ...before, ...fallback }, fallback), false);
+  assert.equal(directSelfAddition("new", overridden, exposed), false);
+  assert.equal(directSelfAddition("new", before, overridden), false);
+  assert.equal(directSelfAddition("new", before, { [primary]: "* @owner\n* @new\n" }), true);
+});
+
+test("moderation leaves indirect, ambiguous and malformed edits for review", () => {
+  for (const rule of [
+    "# * @new", "* @owner # @new", "* @new-user @renew", "* @new/team @org/new",
+    "* new@example.com", "* @owner, @new", "* @- @new", "!/exclude @new", "[ab] @new",
+    "/two words @new", "*\u00a0@new", "* @new\0", "* @new\r* @owner",
+  ]) {
+    assert.equal(directSelfAddition("new", before, { [primary]: rule }), false, rule);
+  }
+  assert.equal(directSelfAddition("org/new", before, { [root]: "* @org/new" }), false);
 });

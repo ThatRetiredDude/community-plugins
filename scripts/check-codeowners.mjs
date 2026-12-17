@@ -1,16 +1,25 @@
 import { execFileSync } from "node:child_process";
 
 // GitHub checks these locations in order. Also inspect inactive fallback files.
-const locations = [".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS"];
+export const locations = Object.freeze([".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS"]);
 
-function assignments(login, text = "") {
+const username = value => typeof value === "string" && value.length <= 39 && /^[a-z0-9](?:-?[a-z0-9])*$/i.test(value);
+const handle = owner => owner.startsWith("@") && (username(owner.slice(1)) ||
+  /^@[a-z0-9](?:-?[a-z0-9])*\/[a-z0-9][a-z0-9_.-]*$/i.test(owner));
+
+function assignments(login, text = "", strict = false) {
+  if (strict && (typeof text !== "string" || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]|\r(?!\n)/.test(text))) return null;
   const mentioned = new Set();
   const emails = new Set();
   const lastRule = new Map();
   for (const line of text.split(/\r?\n/)) {
-    const rule = line.replace(/(?:^|\s)#.*$/, "").trim();
+    const uncommented = line.replace(/(?:^|\s)#.*$/, "");
+    if (strict && /[^\t\x20-\x7e]/.test(uncommented)) return null;
+    const rule = uncommented.trim();
     if (!rule) continue;
     const [pattern, ...owners] = rule.split(/(?<!\\)\s+/);
+    // Automated moderation only handles unambiguous paths and GitHub handles.
+    if (strict && (!/^(?:[a-zA-Z0-9_./*?-]|\\ )+$/.test(pattern) || !owners.every(handle))) return null;
     for (const owner of owners) {
       if (owner.indexOf("@") > 0) emails.add(pattern + "\0" + owner.toLowerCase());
     }
@@ -25,6 +34,23 @@ function assignments(login, text = "") {
 
 function expands(before, after) {
   return [...after].some(pattern => !before.has(pattern));
+}
+
+export function directSelfAddition(login, before, after, target = before) {
+  if (!username(login)) return false;
+  const previous = new Set();
+  const next = new Set();
+  for (const path of locations) {
+    const old = assignments(login, before[path], true);
+    const upstream = target === before ? old : assignments(login, target[path], true);
+    const current = assignments(login, after[path], true);
+    if (!old || !upstream || !current) return false;
+    // Ignore moves between files and old assignments uncovered by a deletion.
+    for (const pattern of old.mentioned) previous.add(pattern);
+    for (const pattern of upstream.mentioned) previous.add(pattern);
+    for (const pattern of current.effective) next.add(pattern);
+  }
+  return expands(previous, next);
 }
 
 export function selfAddition(login, before, after) {
