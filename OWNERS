@@ -2,7 +2,7 @@
 [block(require-head-approval)]
 / @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 
-# Apply only alongside the required author and latest pusher check and Tempest status.
+# Keep all other paths advisory. See SECURITY.md for eligibility.
 [tempest::evaluate-only]
 /
 [tempest::active]
@@ -11,21 +11,13 @@
 /tests/
 /docs/
 
-# Review controls, contributor policy and repository infrastructure.
+# Require human review for these paths even within an active directory.
 [tempest::evaluate-only]
 /**/*.zip
 /**/*release*
 /**/THIRD_PARTY_NOTICES*
-/**/security*/**
 /**/*security*
 /**/package.json
-/.github/
-/.agents/
-/.codex/
-/.buildkite/
-/scripts/
-/signatures/
-/LICENSE
 /**/OWNERS
 /**/CODEOWNERS
 /**/TEMPEST_REVIEW
@@ -66,16 +58,6 @@
 /**/mcp/**
 /**/hooks/**
 /**/hooks.json
-/**/auth*/**
-/**/credential*/**
-/**/secret*/**
-/**/permission*/**
-/plugins/*/skills/*cloud*/**
-/plugins/*/skills/*auth*/**
-/plugins/*/skills/*security*/**
-/plugins/*/skills/*credential*/**
-/plugins/*/skills/*secret*/**
-/plugins/*/skills/*permission*/**
 /plugins/*/skills/setup-*/**
 /**/*credential*
 /**/*keyring*

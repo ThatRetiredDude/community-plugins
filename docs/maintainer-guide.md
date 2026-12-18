@@ -29,48 +29,26 @@ OpenAI's official Plugins Directory requires a separate review.
 
 ## Enable Tempest review
 
-**Do not merge the active policy until the organization rule is enforced.**
-During setup retain full native owner coverage and advisory Tempest review.
+Keep human review on all paths until EntSec signs off and an admin enforces
+the [ruleset](../.github/rulesets/tempest.json) on `main`. Committing the
+file alone changes no GitHub settings.
 
-1. Confirm app installation, permissions and security approval for the
-   existing-plugin scope. Require the [organization ruleset](../.github/rulesets/tempest.json)
-   on this repository's `main`. It pins the workflow by commit, binds
-   `codeownerous` to the production app and retains native approval of
-   the latest push. A named Actions check alone is insufficient.
-2. In staging, try the same eligible change with two different owners
-   as author and latest pusher. Change either account to a non-owner and
-   verify that a human owner must approve even if the app approves.
-   Test forks, shared commit SHAs, reruns, protected paths, access changes
-   and dismissed reviews. Keep native review in place if enforcement fails.
-3. After verifying the rule, merge the policy through human review.
-   Restore native wildcard coverage and evaluation-only mode before
-   disabling either check. Preserve CLA, security and fork controls.
+- The [pinned workflow](../.github/workflows/tempest-route.yml) checks the
+  [approval rule](../SECURITY.md#code-owner-approval) on PR updates. If it
+  failed before a human approved, rerun it after approval.
+- The repository runs the same check on review submissions, edits and
+  dismissals. Require `Tempest review state` from GitHub Actions as well as
+  `codeownerous` from production Tempest and native review of the latest push.
 
-### How to review a push
+In staging, swap either owner for a non-owner. Approve, dismiss and approve
+again without pushing. Verify that dismissal blocks merging even with a
+green app status. Test forks, shared commits, role changes and protected
+paths. Access changes alone do not trigger this workflow. Verify enforcement
+at merge before enabling the exception.
 
-The [workflow](../.github/workflows/tempest-route.yml) checks PRs to
-`main`. It reads the owner list from the base and verifies current write
-access. The original GitHub PR author and the person who pushed the current
-head must both be owners. They may differ. The latest branch activity must
-match the PR branch and exact commit. Earlier pushers, commit attribution
-and the person rerunning a workflow do not decide eligibility.
-
-Each new push requires a fresh decision. If a non-owner pushes last, get
-a non-author human owner's approval of the current revision and rerun the
-check. A later owner push can qualify again if the PR author is an owner.
-The entire diff still needs review, including changes from earlier pushes.
-A rerun alone cannot make a non-owner eligible.
-
-Forks, unverified pushers, renames, new plugins, protected files and PRs
-over the 100-file inspection limit require human review. Errors reading
-the trusted policy or current revision block the check.
-
-The check records a point-in-time decision. It cannot prevent the app
-posting a review or revoke a prior workflow result after a review or
-access change. Require independent enforcement at merge and keep native
-review in place until that behavior is verified. When the script changes,
-update the blob pinned in the workflow, review both and repin the
-organization rule to the reviewed workflow commit.
+For script updates, pin the reviewed blob in the workflow and its commit in
+the ruleset. To roll back, restore wildcard ownership and evaluation-only
+mode before disabling checks.
 
 ## CI and CLA configuration
 

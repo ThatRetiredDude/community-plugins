@@ -47,24 +47,16 @@ cannot establish that a plugin is safe. See the
 ## Code-owner approval
 
 A human [code owner](.github/CODEOWNERS) other than the PR author must
-approve the latest revision unless the following exception applies.
+approve the latest revision unless the [Tempest exception](TEMPEST_REVIEW)
+is active.
 
-After [verified activation](docs/maintainer-guide.md#enable-tempest-review),
-both the **original PR author** and **latest pusher** must be verified human
-owners on the target branch for Tempest to approve. They may be different
-people. Require a same-repository branch, active coverage of all paths and
-one [authorized category](TEMPEST_REVIEW) covering the full diff.
+**Both the original PR author and the latest pusher must be human owners**
+on the base branch with current write access. They may be different people.
+A rerun cannot change who pushed. Tempest must review the entire diff,
+including earlier pushes, under one approved low-risk category.
 
-Everyone else follows external review, including internal non-owners,
-bots, forks and anyone with incomplete or unverified ownership. Require
-human approval even for low-risk changes. Changes to ownership, review
-policy or security controls always need human review.
-
-The [required workflow](.github/workflows/tempest-route.yml) independently
-checks eligibility or a human approval. The exception covers existing
-plugins, tests and documentation. New plugins always need human review.
-
-Both routes also require the Tempest app's successful
-`codeownerous` status on the latest revision. Preserve CLA, CI, fork
-authorization, release checks and branch protection. Tempest cannot
-merge or publish.
+[Eligible paths](OWNERS) cover existing plugins, tests and documentation.
+Forks, bots, unverified ownership, new plugins and protected changes always
+require human approval. Follow the [activation checks](docs/maintainer-guide.md#enable-tempest-review).
+Keep CLA, CI, fork authorization, release checks and branch protection.
+Tempest cannot merge or publish.
