@@ -29,21 +29,45 @@ OpenAI's official Plugins Directory requires a separate review.
 
 ## Enable Tempest review
 
-1. Confirm security approval and app registration. Under existing human review,
-   add `ownerous.yaml` and the root `[block(require-head-approval)]` group in
-   `OWNERS` to `main` first. Keep approvals human-only during setup.
-2. Verify the production app reports on PRs, including forks. Have an admin
-   require [`codeownerous` from `oai-tempest`](../.github/rulesets/tempest.json)
-   on `main`. Committing the file does not enable the rule.
-3. Test the approved exceptions in staging. Eligible changes may pass with
-   Tempest alone. Mixed or protected changes need a listed non-author owner,
-   even when the author is an owner. Missing status, outside approval, new
-   commits or dismissed reviews must never clear that requirement.
-4. Narrow `CODEOWNERS` and retire redundant requirements only once both
-   routes are enforced. Preserve CLA, CI and security checks. Restore native
-   owner coverage before disabling the Tempest check.
+Keep native code-owner review required across `main`, dismiss stale approvals
+and require approval of the latest push by someone other than the pusher.
+The root [OWNERS](../OWNERS) requires approval on the current head and
+keeps Tempest advisory. [Candidate paths](../.github/tempest-candidate-paths.txt)
+are inactive. The conditions in [TEMPEST_REVIEW](../TEMPEST_REVIEW) select
+instructions. They cannot enforce an author restriction on their own.
 
-For deferred PRs, check Assignees and request a listed owner if needed.
+1. Confirm app registration and security approval for each proposed category.
+   Have an admin apply the [ruleset](../.github/rulesets/tempest.json) on `main`
+   once the app reports on internal and fork PRs. It requires native
+   code-owner review and the app-bound `codeownerous` status.
+   Committing a ruleset does not enable it.
+2. Before any activation, require a service-side check of the original PR
+   author against trusted base ownership for every path. Every automated
+   approval route must enforce this check, including global overrides.
+   Missing evidence must preserve the human requirement. Recheck on changes
+   to the base, head, owner roster or access.
+3. In staging, test the same low-risk diff with each identity below. Also
+   test a PR that adds its own author to the roster, edits the policy or
+   renames a protected file. None of those PRs may authorize themselves.
+
+   | PR | Required outcome after activation |
+   | --- | --- |
+   | Verified human owner of all paths, same repository, eligible diff | Tempest may approve the current head |
+   | Internal non-owner, fork, bot, mixed ownership or unknown identity | External review by a non-author human owner |
+   | Any protected path, missing evidence or unauthorized category | Non-author human owner |
+
+   Verify that outside, stale, dismissed and self-approvals cannot satisfy
+   human review. An owner rerunning review on someone else's PR must not
+   change the route. Missing app status must block both routes.
+4. Only after these checks pass, propose a separate human-reviewed change
+   to activate approved candidate paths in `OWNERS` and adjust native
+   requirements for those paths. Keep protected paths under human review.
+   If enforcement fails, restore full native coverage and advisory mode
+   before disabling the app check.
+
+For external or deferred PRs, request a listed human owner other than the
+author. Internal non-owners follow the same review route without needing
+to resubmit an existing PR from a fork.
 
 ## CI and CLA configuration
 

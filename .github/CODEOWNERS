@@ -1,5 +1,7 @@
-# GitHub requests owners immediately for these protected paths. The required
-# Tempest codeownerous status covers every path, including the exceptions below.
+# Require native review across the repository during the advisory rollout.
+* @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+
+# Keep these controls protected after any approved activation.
 /.github/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /OWNERS @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /TEMPEST_REVIEW @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
@@ -7,15 +9,3 @@
 /CLA.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /SECURITY.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /docs/maintainer-guide.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
-
-# Tempest handles the existing test workflows below.
-# New workflows retain native review until explicitly classified.
-/.github/workflows/autodesk-fusion.yml
-/.github/workflows/grafana-observability.yml
-/.github/workflows/local-review-workbench.yml
-/.github/workflows/marketplace.yml
-/.github/workflows/pcba-engineering.yml
-/.github/workflows/physical-engineering.yml
-/.github/workflows/react-native-to-swiftui.yml
-/.github/workflows/reviewops-auditor-benchmark.yml
-/.github/workflows/siemens-nx.yml

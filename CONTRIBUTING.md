@@ -90,8 +90,9 @@ Use the [review and publish checklist](docs/review-and-publish.md) before asking
 for review. New plugins should include their own validation coverage and update
 the marketplace-wide checks when they introduce a new package shape.
 
-Before merging, obtain approval from a CDE code owner or a qualifying
-[Tempest approval](SECURITY.md#code-owner-approval) on the latest revision.
+Before merging, obtain approval from a human CDE code owner other than
+the PR author on the latest revision. Non-owners, bots and forks always
+use this route. See the [proposed owner-only exception](SECURITY.md#code-owner-approval).
 New changes require fresh review. Verify the applicable OpenAI Contributor
 License Agreement (CLA) and pass all required test and security checks.
 Maintainers must confirm the CLA integration is configured. A missing check
