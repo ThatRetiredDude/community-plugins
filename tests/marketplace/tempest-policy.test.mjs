@@ -22,18 +22,16 @@ const approved = { state: 'APPROVED', commit_id: head, user: bob };
 function fixture() {
   const event = { ref: 'refs/heads/topic', actor: alice };
   const data = {
-    pr: { number: 1, state: 'open', user: alice, commits: 1, changed_files: 1,
+    pr: { number: 1, state: 'open', user: alice, changed_files: 1,
       head: { repo, sha: head, ref: 'topic' }, base: { repo, sha: base, ref: 'main' } },
-    history: [{ ...event, before: base, after: head, activity_type: 'push' },
-      { ...event, before: '0'.repeat(40), after: base, activity_type: 'branch_creation' }],
+    history: [{ ...event, after: head, activity_type: 'push' }],
     files: [{ filename, status: 'modified' }],
-    commits: [{ sha: head, author: alice, committer: alice, commit: { message: 'Fix local calculation' } }],
     reviews: [], headTree: structuredClone(tree),
   };
   data.read = path => {
-    if (path === 'activity?per_page=100&direction=desc&ref=refs%2Fheads%2Ftopic') return data.history;
-    if (path === 'git/trees/' + head + '?recursive=1') return data.headTree;
-    const name = /^pulls\/1\/(files|reviews|commits)\?per_page=100$/.exec(path)?.[1];
+    if (path === 'activity?per_page=1&direction=desc&ref=refs%2Fheads%2Ftopic') return data.history;
+    if (path === 'git/trees/' + data.pr.head.sha + '?recursive=1') return data.headTree;
+    const name = /^pulls\/1\/(files|reviews)\?per_page=100$/.exec(path)?.[1];
     assert.ok(name, path);
     return data[name];
   };
@@ -41,31 +39,62 @@ function fixture() {
 }
 const evaluate = d => route(d.pr, rules, ids, d.read);
 
-test('an owner-authored local code change pushed by an owner can reach Tempest', () => {
-  assert.equal(evaluate(fixture()), 'tempest');
+test('only an owner author and an owner latest pusher together qualify', () => {
+  for (const [author, pusher, expected] of [
+    [alice, alice, 'tempest'],
+    [alice, bob, 'tempest'],
+    [alice, outsider, 'pending'],
+    [outsider, bob, 'pending'],
+    [outsider, outsider, 'pending'],
+    [bot, bob, 'pending'],
+    [alice, bot, 'pending'],
+  ]) {
+    const d = fixture();
+    d.pr.user = author;
+    d.history[0].actor = pusher;
+    assert.equal(evaluate(d), expected);
+  }
 });
 
-test('GitHub web edits require a verified signature and authenticated owner push', () => {
+test('a rerun cannot replace a non-owner push, but a new owner push can qualify', () => {
   const d = fixture();
-  d.commits[0].committer = {id: 19864447, login: 'web-flow'};
-  assert.equal(evaluate(d), 'pending');
-  d.commits[0].commit.verification = {verified: true};
-  assert.equal(evaluate(d), 'tempest');
   d.history[0].actor = outsider;
   assert.equal(evaluate(d), 'pending');
+  assert.equal(evaluate(d), 'pending');
+  d.history.unshift({ ...d.history[0], actor: bob, after: 'c'.repeat(40) });
+  d.pr.head.sha = d.history[0].after;
+  assert.equal(evaluate(d), 'tempest');
+  d.pr.user = outsider;
+  assert.equal(evaluate(d), 'pending');
 });
 
-test('a non-owner, bot, fork, unverified or mixed push requires a human', () => {
+test('a branch creation by an owner qualifies only on its matching head', () => {
+  const d = fixture();
+  d.history[0].activity_type = 'branch_creation';
+  assert.equal(evaluate(d), 'tempest');
+  d.history[0].after = base;
+  assert.equal(evaluate(d), 'pending');
+});
+
+test('missing activity permits only the human route', () => {
+  const d = fixture();
+  const read = d.read;
+  d.read = path => {
+    if (path.startsWith('activity?')) throw new Error('Activity unavailable');
+    return read(path);
+  };
+  assert.equal(evaluate(d), 'pending');
+  d.reviews.push(approved);
+  assert.equal(evaluate(d), 'human');
+});
+
+test('forks, unknown identities and incomplete file evidence require a human', () => {
   for (const change of [
-    d => d.pr.user = outsider, d => d.pr.user = bot,
     d => d.pr.head.repo = { id: 99 }, d => d.pr.head.repo = null,
-    d => d.history[0].actor = outsider, d => d.history[1].actor = outsider,
     d => d.history[0].actor = null, d => d.history[0].after = base,
     d => d.history[0].ref = 'refs/heads/other',
-    d => d.history[0].activity_type = 'force_push',
-    d => d.history.pop(), d => d.commits[0].author = outsider,
-    d => d.commits[0].committer = null, d => d.pr.commits++,
-    d => d.commits[0].commit.message += '\nCo-authored-by: someone',
+    d => d.history[0].activity_type = 'branch_deletion', d => d.history.pop(),
+    d => d.pr.user = { id: alice.id, type: 'Bot' },
     d => d.pr.changed_files++, d => d.files[0].previous_filename = 'OWNERS',
     d => d.headTree.tree[0].mode = '120000',
   ]) {

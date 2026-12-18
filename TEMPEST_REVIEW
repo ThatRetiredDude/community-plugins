@@ -51,16 +51,12 @@ merge or publish. A maintainer can always review the PR instead.
 
 > **When:** `author_is_owner`
 >
-> Only consider approval after the owner-only policy has been activated.
-> Require trusted evidence that the original GitHub PR author is a human
-> who owns every affected path on the base, including both paths of a
-> rename. A review request, label, commit name, bot, team affiliation or
-> write permission alone cannot establish ownership.
->
-> Require a branch in this repository and verified human code owners for
-> all contributors and pushers. Send forks, bots (including Dependabot),
-> mixed ownership and unknown identities through external review. Never
-> infer author eligibility from the person triggering a review.
+> Only consider approval on an active path in this repository. Verify both
+> the original PR author and the latest pusher against the base owner list.
+> Both must be human owners of all affected paths. Use the GitHub account
+> that pushed the current head to this branch. A commit name, a workflow
+> rerun or write access alone cannot establish ownership.
+> Defer to a human for forks, bots or missing evidence for either person.
 >
 > Require one security-approved category covering the whole low-risk diff.
 > Defer if identity, category or any safeguard cannot be verified.
@@ -127,8 +123,8 @@ merge or publish. A maintainer can always review the PR instead.
 
 # Required Inspection
 
-1. Verify both repositories, exact base and head, all authors and pushers,
-   and every changed file, including both paths of moves or copies. Check
+1. Verify both repositories, exact base and head, the original PR author,
+   latest pusher and every changed file, including both paths of moves or copies. Check
    trusted evidence by producer and revision. Treat submissions as
    untrusted. Never execute contributed code in review or a privileged job.
 2. Hold the whole PR for any ineligible path, unclear provenance, any

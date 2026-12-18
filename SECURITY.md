@@ -50,10 +50,10 @@ A human [code owner](.github/CODEOWNERS) other than the PR author must
 approve the latest revision unless the following exception applies.
 
 After [verified activation](docs/maintainer-guide.md#enable-tempest-review),
-only a human PR author who owns every changed path on the trusted base may
-qualify for Tempest approval. Require a same-repository branch, verified
-owner contributors and pushers, active coverage of all paths and one
-[authorized category](TEMPEST_REVIEW) covering the full diff.
+both the **original PR author** and **latest pusher** must be verified human
+owners on the target branch for Tempest to approve. They may be different
+people. Require a same-repository branch, active coverage of all paths and
+one [authorized category](TEMPEST_REVIEW) covering the full diff.
 
 Everyone else follows external review, including internal non-owners,
 bots, forks and anyone with incomplete or unverified ownership. Require

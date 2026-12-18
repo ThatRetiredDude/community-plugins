@@ -2,7 +2,7 @@
 [block(require-head-approval)]
 / @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 
-# Apply only alongside the required owner-push workflow and Tempest status.
+# Apply only alongside the required author and latest pusher check and Tempest status.
 [tempest::evaluate-only]
 /
 [tempest::active]

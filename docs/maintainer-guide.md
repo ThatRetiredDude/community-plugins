@@ -37,33 +37,33 @@ During setup retain full native owner coverage and advisory Tempest review.
    on this repository's `main`. It pins the workflow by commit, binds
    `codeownerous` to the production app and retains native approval of
    the latest push. A named Actions check alone is insufficient.
-2. In staging, check that an eligible owner push passes with a current
-   Tempest review. The same diff from a non-owner, fork, bot or mixed
-   push history must remain blocked even if the app approves. Test
-   shared commit SHAs across PRs, reruns, policy edits, new pushes,
-   revoked access and review dismissal after success. Verify the app
-   independently withholds approval from ineligible PRs. Hold activation
-   if any case fails.
+2. In staging, try the same eligible change with two different owners
+   as author and latest pusher. Change either account to a non-owner and
+   verify that a human owner must approve even if the app approves.
+   Test forks, shared commit SHAs, reruns, protected paths, access changes
+   and dismissed reviews. Keep native review in place if enforcement fails.
 3. After verifying the rule, merge the policy through human review.
    Restore native wildcard coverage and evaluation-only mode before
    disabling either check. Preserve CLA, security and fork controls.
 
 ### How to review a push
 
-The [workflow](../.github/workflows/tempest-route.yml) runs on PRs
-targeting `main`. The [check](../.github/tempest/route.mjs) reads the
-single owner group from the base and verifies each account's current
-write access. It checks the original PR author and GitHub's recorded
-actors back to branch creation. A rerun by a maintainer cannot change
-the recorded pusher. For unsigned local commits we rely on the
-authenticated push and matching GitHub attribution.
+The [workflow](../.github/workflows/tempest-route.yml) checks PRs to
+`main`. It reads the owner list from the base and verifies current write
+access. The original GitHub PR author and the person who pushed the current
+head must both be owners. They may differ. The latest branch activity must
+match the PR branch and exact commit. Earlier pushers, commit attribution
+and the person rerunning a workflow do not decide eligibility.
 
-An eligible push still needs Tempest's decision. For external review,
-request a non-author owner, then rerun the workflow after they approve
-the current revision. Missing push history, renames, new plugins, protected
-files and changes exceeding the 100-file, 100-commit or 100-event
-inspection limits require human review. API or base-policy errors block
-the check. If the base has moved, update the branch.
+Each new push requires a fresh decision. If a non-owner pushes last, get
+a non-author human owner's approval of the current revision and rerun the
+check. A later owner push can qualify again if the PR author is an owner.
+The entire diff still needs review, including changes from earlier pushes.
+A rerun alone cannot make a non-owner eligible.
+
+Forks, unverified pushers, renames, new plugins, protected files and PRs
+over the 100-file inspection limit require human review. Errors reading
+the trusted policy or current revision block the check.
 
 The check records a point-in-time decision. It cannot prevent the app
 posting a review or revoke a prior workflow result after a review or

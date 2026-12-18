@@ -1,4 +1,4 @@
-name: Tempest owner push
+name: Tempest owner eligibility
 on:
   pull_request:
     branches: [main]
@@ -13,14 +13,14 @@ jobs:
     steps:
       # The organization rule pins this workflow. Fetch only its exact reviewed
       # script blob. No checkout, secrets, write permissions or PR code.
-      - name: Verify author, pushers, paths and human fallback
+      - name: Verify PR author, latest pusher, paths and human approval
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          ROUTE_BLOB: 7cea936103188f5ff99a3ceffac358ea37d2239a
+          ROUTE_BLOB: 51569f4456611b6503804bdab237556a5218da44
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1342175101

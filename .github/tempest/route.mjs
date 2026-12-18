@@ -9,7 +9,6 @@ const repo = 'openai/community-plugins';
 const repoId = 1342175101;
 const active = ['/README.md', '/plugins/', '/tests/', '/docs/'];
 const sha = /^[0-9a-f]{40}$/;
-const zero = '0'.repeat(40);
 
 function requireEvidence(condition) {
   if (!condition) throw new Error('Incomplete or inconsistent trusted GitHub evidence');
@@ -83,20 +82,20 @@ function isOwner(user, ids) {
   return user?.type === 'User' && Number.isSafeInteger(user.id) && ids.has(user.id);
 }
 
-// GitHub lists ref activity newest first. Require an unbroken chain back to
-// branch creation, including the initial push before the PR was opened.
-export function ownerPushes(pr, history, ids) {
-  if (pr.head.repo?.id !== repoId || !isOwner(pr.user, ids)) return false;
-  let expected = pr.head.sha;
-  for (const [index, event] of history.entries()) {
-    if (event.ref !== 'refs/heads/' + pr.head.ref || event.after !== expected ||
-        !sha.test(event.before) || !isOwner(event.actor, ids)) return false;
-    if (event.activity_type === 'branch_creation') return event.before === zero &&
-      !history.slice(index + 1).some(e => e.after === pr.head.sha);
-    if (event.activity_type !== 'push' || event.before === zero) return false;
-    expected = event.before;
+// A rerun can be triggered by someone other than the latest pusher.
+// Bind the newest activity to this branch and the exact PR head.
+function latestPusherIsOwner(head, ids, read) {
+  const ref = 'refs/heads/' + head.ref;
+  let event;
+  try {
+    [event] = read('activity?per_page=1&direction=desc&ref=' + encodeURIComponent(ref));
+  } catch {
+    // Missing branch activity still permits independent human review.
+    return false;
   }
-  return false;
+  return event?.ref === ref && event.after === head.sha &&
+    ['branch_creation', 'push', 'force_push'].includes(event.activity_type) &&
+    isOwner(event.actor, ids);
 }
 
 function humanApproval(pr, reviews, ids) {
@@ -109,32 +108,13 @@ function humanApproval(pr, reviews, ids) {
   return [...latest.values()].some(r => r.state === 'APPROVED' && r.commit_id === pr.head.sha);
 }
 
-// GitHub signs browser edits as web-flow. For unsigned local commits require
-// the author and committer to be the authenticated PR author and last pusher.
-function ownerCommit(c, pr, pusher, ids) {
-  if (!isOwner(c.author, ids) || typeof c.commit.message !== 'string' ||
-      /co-authored-by\s*:/i.test(c.commit.message)) return false;
-  const signed = c.commit.verification?.verified === true;
-  if (signed && c.committer?.id === 19864447 && c.committer.login === 'web-flow') return true;
-  return isOwner(c.committer, ids) && c.author.id === c.committer.id &&
-    (signed || (c.author.id === pr.user.id && pusher.id === pr.user.id));
-}
-
 export function route(pr, base, ids, read) {
   const pull = 'pulls/' + pr.number;
-  if (!base.advisory && isOwner(pr.user, ids) && pr.head.repo?.id === repoId) {
-    const history = read('activity?per_page=100&direction=desc&ref=' +
-      encodeURIComponent('refs/heads/' + pr.head.ref));
-    if (ownerPushes(pr, history, ids) &&
-        permittedFiles(read(pull + '/files?per_page=100'), pr.changed_files, base,
-          read('git/trees/' + pr.head.sha + '?recursive=1'))) {
-      const commits = read(pull + '/commits?per_page=100');
-      if (commits.length && commits.length === pr.commits &&
-          commits.at(-1).sha === pr.head.sha &&
-          commits.every(c => ownerCommit(c, pr, history[0].actor, ids))) {
-        return 'tempest';
-      }
-    }
+  if (!base.advisory && pr.head.repo?.id === repoId &&
+      isOwner(pr.user, ids) && latestPusherIsOwner(pr.head, ids, read) &&
+      permittedFiles(read(pull + '/files?per_page=100'), pr.changed_files, base,
+        read('git/trees/' + pr.head.sha + '?recursive=1'))) {
+    return 'tempest';
   }
   // This branch never accepts an App review, even if the App status is green.
   const reviews = read(pull + '/reviews?per_page=100', true);
@@ -186,7 +166,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const result = check(Number(process.env.PR_NUMBER), process.env.PR_HEAD, process.env.PR_BASE);
     console.log({
-      tempest: 'Verified owner push. The separate Tempest review is required.',
+      tempest: 'The PR author and latest pusher are code owners. Tempest review is still required.',
       human: 'A non-author code owner approved this revision.',
       pending: 'External review required. Rerun after a non-author code owner approves this revision.',
     }[result]);
