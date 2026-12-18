@@ -40,7 +40,23 @@ destinations and the data sent to them. Review credential handling, secret
 storage and redaction, and the permissions and failure behavior of each
 operation.
 
-Required security checks and human code-owner review must complete before
-merge. Automated scans complement this review; passing scans alone do not
-establish that a plugin's behavior is safe. See the
+All required security checks must pass before merge. Automated scans alone
+cannot establish that a plugin is safe. See the
 [review checklist](docs/review-and-publish.md).
+
+## Code-owner approval
+
+Require a human CDE code owner other than the author to approve the latest
+revision unless **all** of the following hold.
+
+- Tempest approved that exact revision under the trusted base policy. Every
+  changed path is active in [OWNERS](OWNERS) and one explicitly authorized
+  low-risk category in [TEMPEST_REVIEW](TEMPEST_REVIEW) covers the full diff.
+- Security reviewers have authorized Tempest to satisfy code-owner review
+  for that category. Independent controls enforce identity, scope and evidence
+  requirements, and the repository's merge rules accept the approval.
+
+If any condition is uncertain, require human review. Changes to review policy,
+ownership or security controls always need a human. Neither review route
+waives CLA, CI, fork workflow authorization, release checks or branch protection.
+Tempest never merges or publishes changes.

@@ -26,6 +26,6 @@
 <!-- Maintainers verify these before merging; authors must not self-approve. -->
 
 - [ ] Applicable CLA verified
-- [ ] CDE code owner approved the latest changes
+- [ ] Latest revision approved by a CDE code owner or by Tempest under the exception in SECURITY.md
 - [ ] Required test and security checks pass for the changes being merged
 - [ ] Execution, file access, off-machine data flows, dependencies, and secrets reviewed

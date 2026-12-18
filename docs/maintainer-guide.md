@@ -12,7 +12,10 @@ OpenAI's official Plugins Directory requires a separate review.
 - Keep `CODEOWNERS` assigned to the responsible CDE maintainers. Protect the
   default branch with required pull requests and code-owner review, dismiss
   stale approvals after new changes, and require approval of the latest push
-  by someone other than its author.
+  by someone other than its author. Only the
+  [scoped Tempest exception](../SECURITY.md#code-owner-approval) can satisfy
+  this review in place of a human. Verify that the repository rules enforce
+  both outcomes before enabling an exception. Never bypass a required review.
 - Require the applicable OpenAI CLA, test, and security checks before merge.
   Verify the CLA integration and branch rules are configured and that each
   required check runs for relevant pull requests. A documented requirement or

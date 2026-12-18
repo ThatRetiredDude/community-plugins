@@ -310,7 +310,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add or update a plugin,
 repository is Apache-2.0 licensed; individual plugins may carry their own
 license and third-party notices.
 
-External contributions use pull requests from forks. CDE code owners review
-the latest changes, and contributions must satisfy the CLA, test, and security
-requirements before merging. Maintainers follow the
+External contributions use pull requests from forks. The latest revision
+must meet [code-owner review](SECURITY.md#code-owner-approval), CLA, test and
+security requirements before merging. Maintainers follow the
 [repository access and merge policy](docs/maintainer-guide.md).
