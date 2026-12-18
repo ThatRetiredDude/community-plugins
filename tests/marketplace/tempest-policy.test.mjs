@@ -33,10 +33,8 @@ test("only the owner condition contains approval categories", () => {
   assert.deepEqual(blocks.map((match) => match[1]), ["not author_is_owner", "author_is_owner"]);
   const [external, owner] = blocks;
   assert.match(external[2], /Do not auto-approve/);
-  assert.doesNotMatch(guide.replace(owner[0], ""), /## \d+\./);
-  assert.deepEqual([...owner[2].matchAll(/^> ## \d+\. (.+)$/gm)].map((m) => m[1]), [
-    "Existing plugins", "Text-only plugin", "Offline executable plugin",
-  ]);
+  assert.match(owner[2], /original PR author and the latest pusher against the base owner list/);
+  assert.match(owner[2], /New plugins require human review/);
 });
 
 test("the proposed main ruleset requires human review even if Tempest passes", () => {

@@ -49,18 +49,11 @@ cannot establish that a plugin is safe. See the
 A human [code owner](.github/CODEOWNERS) other than the PR author must
 approve the latest revision. Tempest is advisory under [OWNERS](OWNERS).
 
-After [verified activation](docs/maintainer-guide.md#enable-tempest-review),
-only a human PR author who owns every changed path on the trusted base may
-qualify for Tempest approval. Require a same-repository branch, verified
-owner contributors and pushers, active coverage of all paths and one
-[authorized category](TEMPEST_REVIEW) covering the full diff.
+For [future Tempest approval](TEMPEST_REVIEW), both the original PR author
+and the latest pusher must be verified human code owners on the target
+branch. If either is missing or ineligible, require human review. Forks,
+new plugins and protected changes also require a human code owner.
 
-Everyone else follows external review, including internal non-owners,
-bots, forks and anyone with incomplete or unverified ownership. Require
-human approval even for low-risk changes. Changes to ownership, review
-policy or security controls always need human review.
-
-After activation, both routes also require the Tempest app's successful
-`codeownerous` status on the latest revision. Preserve CLA, CI, fork
-authorization, release checks and branch protection. Tempest cannot
-merge or publish.
+[Activation](docs/maintainer-guide.md#enable-tempest-review) requires
+independent enforcement. Keep CLA, CI, fork authorization, release checks
+and branch protection. Tempest cannot merge or publish.
