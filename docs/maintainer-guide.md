@@ -29,45 +29,48 @@ OpenAI's official Plugins Directory requires a separate review.
 
 ## Enable Tempest review
 
-Keep native code-owner review required across `main`, dismiss stale approvals
-and require approval of the latest push by someone other than the pusher.
-The root [OWNERS](../OWNERS) requires approval on the current head and
-keeps Tempest advisory. [Candidate paths](../.github/tempest-candidate-paths.txt)
-are inactive. The conditions in [TEMPEST_REVIEW](../TEMPEST_REVIEW) select
-instructions. They cannot enforce an author restriction on their own.
+**Do not merge the active policy until the organization rule is enforced.**
+During setup retain full native owner coverage and advisory Tempest review.
 
-1. Confirm app registration and security approval for each proposed category.
-   Have an admin apply the [ruleset](../.github/rulesets/tempest.json) on `main`
-   once the app reports on internal and fork PRs. It requires native
-   code-owner review and the app-bound `codeownerous` status.
-   Committing a ruleset does not enable it.
-2. Before any activation, require a service-side check of the original PR
-   author against trusted base ownership for every path. Every automated
-   approval route must enforce this check, including global overrides.
-   Missing evidence must preserve the human requirement. Recheck on changes
-   to the base, head, owner roster or access.
-3. In staging, test the same low-risk diff with each identity below. Also
-   test a PR that adds its own author to the roster, edits the policy or
-   renames a protected file. None of those PRs may authorize themselves.
+1. Confirm app installation, permissions and security approval for the
+   existing-plugin scope. Require the [organization ruleset](../.github/rulesets/tempest.json)
+   on this repository's `main`. It pins the workflow by commit, binds
+   `codeownerous` to the production app and retains native approval of
+   the latest push. A named Actions check alone is insufficient.
+2. In staging, check that an eligible owner push passes with a current
+   Tempest review. The same diff from a non-owner, fork, bot or mixed
+   push history must remain blocked even if the app approves. Test
+   shared commit SHAs across PRs, reruns, policy edits, new pushes,
+   revoked access and review dismissal after success. Verify the app
+   independently withholds approval from ineligible PRs. Hold activation
+   if any case fails.
+3. After verifying the rule, merge the policy through human review.
+   Restore native wildcard coverage and evaluation-only mode before
+   disabling either check. Preserve CLA, security and fork controls.
 
-   | PR | Required outcome after activation |
-   | --- | --- |
-   | Verified human owner of all paths, same repository, eligible diff | Tempest may approve the current head |
-   | Internal non-owner, fork, bot, mixed ownership or unknown identity | External review by a non-author human owner |
-   | Any protected path, missing evidence or unauthorized category | Non-author human owner |
+### How to review a push
 
-   Verify that outside, stale, dismissed and self-approvals cannot satisfy
-   human review. An owner rerunning review on someone else's PR must not
-   change the route. Missing app status must block both routes.
-4. Only after these checks pass, propose a separate human-reviewed change
-   to activate approved candidate paths in `OWNERS` and adjust native
-   requirements for those paths. Keep protected paths under human review.
-   If enforcement fails, restore full native coverage and advisory mode
-   before disabling the app check.
+The [workflow](../.github/workflows/tempest-route.yml) runs on PRs
+targeting `main`. The [check](../.github/tempest/route.mjs) reads the
+single owner group from the base and verifies each account's current
+write access. It checks the original PR author and GitHub's recorded
+actors back to branch creation. A rerun by a maintainer cannot change
+the recorded pusher. For unsigned local commits we rely on the
+authenticated push and matching GitHub attribution.
 
-For external or deferred PRs, request a listed human owner other than the
-author. Internal non-owners follow the same review route without needing
-to resubmit an existing PR from a fork.
+An eligible push still needs Tempest's decision. For external review,
+request a non-author owner, then rerun the workflow after they approve
+the current revision. Missing push history, renames, new plugins, protected
+files and changes exceeding the 100-file, 100-commit or 100-event
+inspection limits require human review. API or base-policy errors block
+the check. If the base has moved, update the branch.
+
+The check records a point-in-time decision. It cannot prevent the app
+posting a review or revoke a prior workflow result after a review or
+access change. Require independent enforcement at merge and keep native
+review in place until that behavior is verified. When the script changes,
+update the blob pinned in the workflow, review both and repin the
+organization rule to the reviewed workflow commit.
 
 ## CI and CLA configuration
 

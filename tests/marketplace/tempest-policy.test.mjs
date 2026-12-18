@@ -153,6 +153,11 @@ test('pin the executable check and preserve the app and native approval requirem
   assert.equal(plan.enforcement, 'active');
   assert.deepEqual(plan.bypass_actors, []);
   assert.deepEqual(plan.conditions.ref_name, { include: ['refs/heads/main'], exclude: [] });
+  assert.deepEqual(plan.conditions.repository_id.repository_ids, [repo.id]);
+  const [workflow] = plan.rules.find(r => r.type === 'workflows').parameters.workflows;
+  assert.equal(workflow.repository_id, repo.id);
+  assert.equal(workflow.path, '.github/workflows/tempest-route.yml');
+  assert.match(workflow.sha, /^[a-f0-9]{40}$/);
   const review = plan.rules.find(r => r.type === 'pull_request').parameters;
   assert.ok(review.required_approving_review_count >= 1 && review.require_code_owner_review &&
     review.dismiss_stale_reviews_on_push && review.require_last_push_approval);

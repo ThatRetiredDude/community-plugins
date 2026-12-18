@@ -92,7 +92,7 @@ the marketplace-wide checks when they introduce a new package shape.
 
 Before merging, obtain approval from a human CDE code owner other than
 the PR author on the latest revision. Non-owners, bots and forks always
-use this route. See the [proposed owner-only exception](SECURITY.md#code-owner-approval).
+use this route. See the [owner-only exception](SECURITY.md#code-owner-approval).
 New changes require fresh review. Verify the applicable OpenAI Contributor
 License Agreement (CLA) and pass all required test and security checks.
 Maintainers must confirm the CLA integration is configured. A missing check
