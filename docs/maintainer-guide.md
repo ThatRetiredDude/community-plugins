@@ -27,39 +27,23 @@ OpenAI's official Plugins Directory requires a separate review.
   [reporting link](../SECURITY.md) works. Keep vulnerability details private
   during triage and remediation.
 
-## Tempest review routing
+## Enable Tempest review
 
-GitHub requests reviewers immediately on the paths in `CODEOWNERS`, including
-new workflows by default. For other paths, Tempest evaluates the whole PR
-first. If its `codeownerous` status is pending, the [notification workflow](../.github/workflows/tempest-review-request.yml)
-waits 30 seconds and rechecks the live status and PR. It requests one
-non-author maintainer, preferring an existing assignee. The job reads only
-default-branch code and GitHub metadata. Its only write is a review request.
+1. Confirm security approval and app registration. Under existing human review,
+   add `ownerous.yaml` and the root `[block(require-head-approval)]` group in
+   `OWNERS` to `main` first. Keep approvals human-only during setup.
+2. Verify the production app reports on PRs, including forks. Have an admin
+   require [`codeownerous` from `oai-tempest`](../.github/rulesets/tempest.json)
+   on `main`. Committing the file does not enable the rule.
+3. Test the approved exceptions in staging. Eligible changes may pass with
+   Tempest alone. Mixed or protected changes need a listed non-author owner,
+   even when the author is an owner. Missing status, outside approval, new
+   commits or dismissed reviews must never clear that requirement.
+4. Narrow `CODEOWNERS` and retire redundant requirements only once both
+   routes are enforced. Preserve CLA, CI and security checks. Restore native
+   owner coverage before disabling the Tempest check.
 
-If no status arrives, routing fails or automatic assignment is disabled,
-request a listed maintainer manually and investigate the missing status.
-Never use a notification as evidence of approval.
-
-### Before switching review enforcement
-
-1. Keep existing protections in force. Verify the approved scope, repository
-   registration, support for `require-head-approval` and delivery of the
-   production app's status on test PRs, including forks.
-2. A repository admin must [import](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository#importing-a-ruleset)
-   the [additional rule](../.github/rulesets/tempest.json) or configure its
-   equivalent on `main`. Require `codeownerous` from `oai-tempest` (app ID
-   `3178515`). Committing the JSON does not install it. Confirm the effective
-   rule keeps all existing CI, CLA and security requirements.
-3. Verify that a qualifying PR can pass with Tempest alone. A mixed or
-   protected change must require a different listed maintainer. Test an
-   owner-authored PR with an outsider's approval, a new push, a dismissed
-   approval and a missing status. None may clear the review requirement.
-   If the check accepts an unintended reviewer, retain native protection
-   until an independent required control enforces the roster.
-4. Only after those tests pass and the scope is approved may an admin retire
-   redundant native approval requirements. Require the pinned check before
-   merging the narrower `CODEOWNERS` rules. To roll back, restore native
-   coverage and review requirements before retiring the replacement.
+For deferred PRs, check Assignees and request a listed owner if needed.
 
 ## CI and CLA configuration
 

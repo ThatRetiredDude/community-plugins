@@ -1,5 +1,4 @@
-# Maintainers with verified write access. The reviewer request workflow
-# reads this group from the default branch. Require a fresh review after a push.
+# Require a current approval. Keep this roster aligned with CODEOWNERS.
 [block(require-head-approval)]
 / @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 
@@ -78,8 +77,7 @@
 
 # Always protect control workflows, including from pin updates.
 [tempest::evaluate-only]
-/.github/workflows/tempest-review-request.yml
-/tests/marketplace/tempest-review-request.test.mjs
+/.github/workflows/*tempest*
 /.github/workflows/ci.yml
 /.github/workflows/*release*
 /.github/workflows/*security*

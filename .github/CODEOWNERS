@@ -1,11 +1,14 @@
 # GitHub requests owners immediately for these protected paths. The required
 # Tempest codeownerous status covers every path, including the exceptions below.
 /.github/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+/OWNERS @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+/TEMPEST_REVIEW @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+/ownerous.yaml @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /CLA.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /SECURITY.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 /docs/maintainer-guide.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 
-# Defer requests on existing test workflows until Tempest evaluates the diff.
+# Tempest handles the existing test workflows below.
 # New workflows retain native review until explicitly classified.
 /.github/workflows/autodesk-fusion.yml
 /.github/workflows/grafana-observability.yml
