@@ -216,9 +216,9 @@ any change. If enforcement cannot be verified, keep this in evaluation.
    executable binaries, install hooks, untrusted generated files and
    unexplained artifacts. Treat MCP, hooks, credentials, native builds and
    changes to their dependency locks as human-only in every category.
-   Defer for unverified ownership or evidence on any route
-   that requires it. Do not block an ordinary human review or require a
-   Tempest check solely because automatic approval is unavailable.
+   Defer for unverified ownership or evidence. Allow a human maintainer to
+   review a deferred change. Both routes require a successful codeownerous
+   status from Tempest on the current revision.
    Only the explicit pin and template exceptions may touch workflow files.
    Require the same protections for aliases, case variants and indirect edits.
 3. Identify the affected paths and explain each reason for deferring.

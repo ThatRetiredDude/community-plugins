@@ -46,8 +46,12 @@ cannot establish that a plugin is safe. See the
 
 ## Code-owner approval
 
-Require a human CDE code owner other than the author to approve the latest
-revision unless **all** of the following hold.
+Require a successful `codeownerous` status from the Tempest GitHub App on
+the current revision for every PR. A missing, pending or failed status blocks
+merge. A reviewer assignment or a similarly named check cannot satisfy it.
+
+Require a human CDE maintainer listed in [OWNERS](OWNERS), other than the
+author, to approve the latest revision unless **all** of the following hold.
 
 - Tempest approved that exact revision under the trusted base policy. Every
   changed path is active in [OWNERS](OWNERS) and one explicitly authorized

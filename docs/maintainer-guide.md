@@ -9,13 +9,10 @@ OpenAI's official Plugins Directory requires a separate review.
 - External contributors submit pull requests from forks and receive no direct
   write access. Grant write access only to verified OpenAI full-time employees
   responsible for maintaining this repository.
-- Keep `CODEOWNERS` assigned to the responsible CDE maintainers. Protect the
-  default branch with required pull requests and code-owner review, dismiss
-  stale approvals after new changes, and require approval of the latest push
-  by someone other than its author. Only the
-  [scoped Tempest exception](../SECURITY.md#code-owner-approval) can satisfy
-  this review in place of a human. Verify that the repository rules enforce
-  both outcomes before enabling an exception. Never bypass a required review.
+- Require pull requests on `main` and enforce the [review policy](../SECURITY.md#code-owner-approval)
+  on the latest revision. Keep the verified write-access roster in [OWNERS](../OWNERS)
+  aligned with the protected paths in [CODEOWNERS](../.github/CODEOWNERS).
+  Recheck access when membership changes. Never bypass a required review.
 - Require the applicable OpenAI CLA, test, and security checks before merge.
   Verify the CLA integration and branch rules are configured and that each
   required check runs for relevant pull requests. A documented requirement or
@@ -25,10 +22,44 @@ OpenAI's official Plugins Directory requires a separate review.
   merges blocked throughout that bootstrap.
 - Apply the [review checklist](review-and-publish.md) to code, skills, setup,
   dependencies, file access, off-machine data flows, and secrets. Protect
-  `CODEOWNERS`, workflows, and this policy with the same review requirements.
+  ownership, review rules and workflows with human review.
 - Enable GitHub private vulnerability reporting and verify the
   [reporting link](../SECURITY.md) works. Keep vulnerability details private
   during triage and remediation.
+
+## Tempest review routing
+
+GitHub requests reviewers immediately on the paths in `CODEOWNERS`, including
+new workflows by default. For other paths, Tempest evaluates the whole PR
+first. If its `codeownerous` status is pending, the [notification workflow](../.github/workflows/tempest-review-request.yml)
+waits 30 seconds and rechecks the live status and PR. It requests one
+non-author maintainer, preferring an existing assignee. The job reads only
+default-branch code and GitHub metadata. Its only write is a review request.
+
+If no status arrives, routing fails or automatic assignment is disabled,
+request a listed maintainer manually and investigate the missing status.
+Never use a notification as evidence of approval.
+
+### Before switching review enforcement
+
+1. Keep existing protections in force. Verify the approved scope, repository
+   registration, support for `require-head-approval` and delivery of the
+   production app's status on test PRs, including forks.
+2. A repository admin must [import](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository#importing-a-ruleset)
+   the [additional rule](../.github/rulesets/tempest.json) or configure its
+   equivalent on `main`. Require `codeownerous` from `oai-tempest` (app ID
+   `3178515`). Committing the JSON does not install it. Confirm the effective
+   rule keeps all existing CI, CLA and security requirements.
+3. Verify that a qualifying PR can pass with Tempest alone. A mixed or
+   protected change must require a different listed maintainer. Test an
+   owner-authored PR with an outsider's approval, a new push, a dismissed
+   approval and a missing status. None may clear the review requirement.
+   If the check accepts an unintended reviewer, retain native protection
+   until an independent required control enforces the roster.
+4. Only after those tests pass and the scope is approved may an admin retire
+   redundant native approval requirements. Require the pinned check before
+   merging the narrower `CODEOWNERS` rules. To roll back, restore native
+   coverage and review requirements before retiring the replacement.
 
 ## CI and CLA configuration
 

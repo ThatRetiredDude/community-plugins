@@ -1,10 +1,18 @@
-# Current CDE maintainers; keep account eligibility verified through the
-# organization's access-review process. All files, including this file and
-# workflow changes, require maintainer review through branch protection.
-* @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
+# GitHub requests owners immediately for these protected paths. The required
+# Tempest codeownerous status covers every path, including the exceptions below.
+/.github/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+/CLA.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+/SECURITY.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
+/docs/maintainer-guide.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 
-# Keep these sensitive paths explicit when introducing narrower ownership.
-/.github/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
-/CLA.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
-/SECURITY.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
-/docs/maintainer-guide.md @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
+# Defer requests on existing test workflows until Tempest evaluates the diff.
+# New workflows retain native review until explicitly classified.
+/.github/workflows/autodesk-fusion.yml
+/.github/workflows/grafana-observability.yml
+/.github/workflows/local-review-workbench.yml
+/.github/workflows/marketplace.yml
+/.github/workflows/pcba-engineering.yml
+/.github/workflows/physical-engineering.yml
+/.github/workflows/react-native-to-swiftui.yml
+/.github/workflows/reviewops-auditor-benchmark.yml
+/.github/workflows/siemens-nx.yml

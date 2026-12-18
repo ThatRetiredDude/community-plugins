@@ -1,7 +1,7 @@
-# Keep in sync with .github/CODEOWNERS. A non-author can review any path
-# when Tempest cannot approve or a maintainer wants to review directly.
-[block]
-/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai @justinthelaw-oai @rtaylor-oai @kingchris-oai
+# Maintainers with verified write access. The reviewer request workflow
+# reads this group from the default branch. Require a fresh review after a push.
+[block(require-head-approval)]
+/ @tonyloehr @harshpatel-oai @sagar-vemuri-oai @talaniz-oai @rachita-droid @ness-oai
 
 # Active paths are candidates. The entire PR must qualify under one
 # authorized category in TEMPEST_REVIEW. Protected paths stay advisory.
@@ -78,6 +78,8 @@
 
 # Always protect control workflows, including from pin updates.
 [tempest::evaluate-only]
+/.github/workflows/tempest-review-request.yml
+/tests/marketplace/tempest-review-request.test.mjs
 /.github/workflows/ci.yml
 /.github/workflows/*release*
 /.github/workflows/*security*

@@ -1,0 +1,40 @@
+name: Request a maintainer after Tempest review
+
+on: status
+permissions: {}
+
+jobs:
+  request:
+    if: >-
+      github.repository == 'openai/community-plugins' &&
+      github.repository_id == '1342175101' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.sender.id == 270803675 &&
+      github.event.context == 'codeownerous' &&
+      github.event.state == 'pending'
+    concurrency:
+      group: tempest-request-${{ github.event.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      statuses: read
+      pull-requests: write
+    steps:
+      # For a status event github.sha is the default branch revision.
+      # Never check out the commit from the event or execute contributor code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /OWNERS
+            /.github/scripts/request-maintainer.mjs
+      - name: Allow Tempest to finish assigning reviewers
+        run: sleep 30
+      - name: Request one eligible maintainer if review is still needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/request-maintainer.mjs
