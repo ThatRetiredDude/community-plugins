@@ -28,7 +28,7 @@ test("every path retains human review with the same owners in both policies", ()
 });
 
 test("only the owner condition contains approval categories", () => {
-  const guide = read("TEMPEST_REVIEW");
+  const guide = read("TEMPEST_REVIEW").replaceAll("\r\n", "\n");
   const blocks = [...guide.matchAll(/^> \*\*When:\*\* `([^`]+)`\n((?:>.*\n)+)/gm)];
   assert.deepEqual(blocks.map((match) => match[1]), ["not author_is_owner", "author_is_owner"]);
   const [external, owner] = blocks;
