@@ -4,7 +4,17 @@
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
-    "ref_name": { "include": ["refs/heads/main"], "exclude": [] }
+    "ref_name": {
+      "include": [
+        "refs/heads/main"
+      ],
+      "exclude": []
+    },
+    "repository_id": {
+      "repository_ids": [
+        1342175101
+      ]
+    }
   },
   "rules": [
     {
@@ -20,10 +30,26 @@
     {
       "type": "required_status_checks",
       "parameters": {
-        "strict_required_status_checks_policy": false,
+        "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": false,
         "required_status_checks": [
-          { "context": "codeownerous", "integration_id": 3178515 }
+          {
+            "context": "codeownerous",
+            "integration_id": 3178515
+          }
+        ]
+      }
+    },
+    {
+      "type": "workflows",
+      "parameters": {
+        "do_not_enforce_on_create": false,
+        "workflows": [
+          {
+            "repository_id": 1342175101,
+            "path": ".github/workflows/tempest-route.yml",
+            "sha": "c32a5020c3517216aa9f17a2f1617fb9d0a54041"
+          }
         ]
       }
     }
