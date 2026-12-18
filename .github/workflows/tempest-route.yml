@@ -1,0 +1,30 @@
+name: Tempest owner push
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The organization rule pins this workflow. Fetch only its exact reviewed
+      # script blob. No checkout, secrets, write permissions or PR code.
+      - name: Verify author, pushers, paths and human fallback
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          ROUTE_BLOB: 7cea936103188f5ff99a3ceffac358ea37d2239a
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1342175101
+          cd "$RUNNER_TEMP"
+          gh api "repos/openai/community-plugins/git/blobs/$ROUTE_BLOB" --jq .content | base64 -d > route.mjs
+          test "$(git hash-object --no-filters route.mjs)" = "$ROUTE_BLOB"
+          node route.mjs
