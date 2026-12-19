@@ -10,7 +10,7 @@ The review gives you:
 - **A review guide:** the files and API contracts worth checking first.
 - **Verified findings:** each issue's location, trigger, impact, and evidence.
 - **Optional improvements:** useful simplification and naming suggestions.
-- **Known gaps:** missing context and checks that were not run.
+- **Known gaps:** missing context and checks the reviewer didn’t run.
 
 ## Get started
 

@@ -18,7 +18,7 @@ The recording illustrates a local production-monitoring workflow, including a se
 | `grafana.iot-edge` | Device telemetry and freshness |
 | `grafana.business-kpis` | Revenue, conversion, operational KPIs |
 
-Only packs activated by your administrator are available. Runs use bounded time windows and can compare an equal-duration, non-overlapping baseline. Results include explicit freshness/failure states, normalized evidence, source links, and a distinction between signed-rule findings and observed deviations. Missing data does not count as a healthy result.
+Only packs activated by your administrator are available. Runs use bounded time windows and can compare an equal-duration, non-overlapping baseline. Results include explicit freshness/failure states, normalized evidence, source links, and a distinction between signed-rule findings and observed deviations. Missing data is not reported as healthy.
 
 ## Install
 
