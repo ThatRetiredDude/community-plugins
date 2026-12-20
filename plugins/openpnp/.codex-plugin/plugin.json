@@ -1,8 +1,8 @@
 {
   "name": "openpnp",
   "version": "0.1.0",
-  "repository": "https://github.com/tonyloehr/community-plugins",
-  "homepage": "https://github.com/tonyloehr/community-plugins/tree/main/plugins/openpnp",
+  "repository": "https://github.com/openai/community-plugins",
+  "homepage": "https://github.com/openai/community-plugins/tree/main/plugins/openpnp",
   "license": "Apache-2.0 AND GPL-3.0-or-later",
   "keywords": [
     "openpnp",
