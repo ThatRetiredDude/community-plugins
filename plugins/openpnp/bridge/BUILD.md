@@ -8,17 +8,15 @@ bridge compiles against the exact OpenPnP revision
 compatibility with the stock revision; GUI attachment requires the patched
 runtime. See [BUILD_GUI.md](BUILD_GUI.md) for the ownership and launch contract.
 
-The private S79 source tree includes a revised GUI ownership patch that preserves
-the previous job graph during external publication. The external owner must
-release retained graphs when they are no longer needed. Existing packaged JARs
-and manifests remain bound to their earlier source/runtime; this source change
-does not qualify or replace those artifacts. Use the exact patch and runtime
-hashes in BUILD_GUI.md when evaluating the separately tested native overlay.
+The GUI ownership patch preserves the previous job graph during external
+publication. The external owner must release retained graphs when they are no
+longer needed. Verify the patch and runtime hashes in the build manifests;
+the ownership API version alone does not identify an exact build.
 
 ## Canonical repository build
 
-Use JDK 17 (the Java sources target Java 11 bytecode), Python 3 with tarfile's data
-extraction filter, Git and `patch`. A first stock build additionally needs
+Use JDK 17, Python 3.11 or newer with tarfile's data extraction filter,
+Git and `patch`. A first stock build additionally needs
 Maven 3.9. From the community-plugins checkout:
 
 ```sh
@@ -45,13 +43,14 @@ runs Maven in the input checkout or rewrites an existing runtime. Set
 The builder then creates `build/source/` with complete patched upstream source,
 `build/runtime/` with the patched native runtime and preferences-only launcher
 JAR, the separate `build/openpnp-codex-bridge.jar`, compiled tests, and provenance
-manifests. The test command runs all 91 baseline native simulator mains and retains each
-log and checksum under `native-tests/`; it does not open a GUI. GUI tests are a
-separate explicit command described in BUILD_GUI.md.
+manifests. The test command runs the 94 native simulator programs listed in
+`scripts/openpnp-build-native.py`, with individual logs and a combined
+`native-tests/receipt.json`. It does not open a GUI.
 
 Production sources target Java 11 bytecode; the test fixtures target Java 17 and
-run on the documented JDK 17+ build runtime. Crash/restart integration campaigns
-remain separate from the 91 baseline mains and retain their own evidence.
+run on JDK 17. The suite includes controller process-death tests, but the
+broader JVM halt/recovery campaign and [GUI tests](BUILD_GUI.md#tests) run
+separately and retain their own evidence.
 
 **Builds do not publish or replace packaged artifacts.** The final
 `canonical-build-receipt.json` identifies the output paths, bridge checksum and
