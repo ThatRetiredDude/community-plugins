@@ -29,6 +29,8 @@ absence of generated/private files, runs every Node `*.test.mjs` file under
 Python `test_*.py` cases. It requires Python 3.14 and the actual Text-to-CAD CAD
 kernel dependencies; a missing runtime is an error with setup guidance.
 
+The [Altium handoff regression](integration/test_altium_handoff.py) creates a capture using an isolated copy of the [standalone Altium plugin](../../plugins/altium/README.md). It removes that copy before replaying the purchasing workbook, checks a supplied STEP against a lid and traces changed inputs through explicit exchange records. The fixture uses opaque board files, a generated STEP and prescribed motion. It exercises no live Designer operations.
+
 The copied-package check runs `--help`; it verifies that the package can start
 without repository-relative imports. The functional suite separately builds
 real BRep geometry, exports and re-reads STEP/STL, and runs the delivered
@@ -85,34 +87,6 @@ current revision in an external PLM system. The optional
 describe the exact public exports to inspect when assessing file compatibility.
 
 ## Assembly, electronics and purchasing regressions
-
-The master also exercises the Altium preview offline. It checks document
-inventory, path confinement, route preparation, CSV, Protel v1 and KiCad XML pin comparisons, BOM and
-placement normalization, stale snapshots, the purchasing workbook and an
-archived rebuild. Fixtures cover report parsing, copper paths, X2 and drill checks and
-rejected edits. The native KiCad test imports both EAGLE boards and compares their
-geometry and connectivity with the independently built control. It checks
-for three opens before routing and zero after, no DRC violations and a
-pin match against the KiCad XML export. Run the separate [Windows qualification](../../plugins/physical-engineering/references/altium-qualification.md)
-for Designer MCP, script execution, editor persistence, native reports and
-Output Job behavior. Record the build and any skipped steps.
-
-The [revision test](integration/test_altium_release.py) captures an example
-board with a STEP model, builds the purchasing workbook and measures clearance
-to an enclosure lid. A new supplier code affects only purchasing. A board
-revision also flags the fit report and the lid travel calculation that depends
-on it. This checks recorded dependencies offline. It runs neither Designer
-nor a physics solver.
-
-To prepare a Windows test ZIP, finish the [indicator walkthrough](../../plugins/physical-engineering/references/new-board/README.md).
-From the repository root run the following command with the completed study path.
-It includes the working copies of tracked plugin files, local marketplace metadata,
-the verified indicator controls, placed and routed EAGLE imports and [setup instructions](support/altium/START-HERE.md).
-Review local edits before transferring the archive. No customer files are needed.
-
-```sh
-python3.14 -B tests/physical-engineering/support/altium_kit.py /path/to/indicator-study ./altium-test.zip
-```
 
 One regression measures three archived board and frame pairs from the Lantern example. It must find
 six intersections, reject the first clearance revision and accept the final

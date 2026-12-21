@@ -175,6 +175,30 @@ def component_rows(recipe, item, parent, hashes):
     return refs, purchases
 
 
+def bind_altium(recipe, item, hashes):
+    """Tie an internal quote to exactly the reviewed capture, with no claim of native execution."""
+    if "native" in item:
+        raise ValueError("Choose one of altium or native for a board")
+    if __package__:
+        from .altium_handoff import check
+    else:
+        from altium_handoff import check
+    manifest = board_path(recipe, item["altium"])
+    root = manifest.parent
+    record, files = check(manifest, item["altium_sha256"])
+    if (record["revision"] != item["revision"] or record["components"]["manual"] != item.get("manual", {})
+            or board_path(recipe, item["bom"]) != root / "bom.csv" or "placements" not in item
+            or board_path(recipe, item["placements"]) != root / "placements.csv"):
+        raise ValueError("Use the captured Altium revision, BOM, placements and manual exceptions")
+    captured = {(root / name).relative_to(recipe).as_posix(): digest for name, digest in files.items()}
+    prefix = (root / "fabrication").relative_to(recipe).as_posix() + "/"
+    if hashes != {path: digest for path, digest in captured.items() if path.startswith(prefix)}:
+        raise ValueError("Use exactly the captured Altium fabrication files")
+    hashes.update(captured)
+    variant, origin = text(record["variant"], "variant"), text(record["origin"], "origin")
+    return f"Altium supplied export. Snapshot hashes match. Variant {variant}. Origin {origin}. Native checks require review.", ""
+
+
 def bind_native(recipe, item, fabrication, originals):
     """Only claim a native match for the actual export files of the saved project."""
     if "native" not in item:
@@ -286,11 +310,7 @@ def build(recipe, parts, installed_scope):
             for file in paths:
                 original(recipe, file.relative_to(recipe).as_posix(), hashes)
         if "altium" in item:
-            if __package__:
-                from .altium_release import bind
-            else:
-                from altium_release import bind
-            provenance, receipt = bind(recipe, item, hashes)
+            provenance, receipt = bind_altium(recipe, item, hashes)
         else:
             provenance, receipt = bind_native(recipe, item, hashes, originals)
         refs, purchases = component_rows(recipe, item, parent, hashes)

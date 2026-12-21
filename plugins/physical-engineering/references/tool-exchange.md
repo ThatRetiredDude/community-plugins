@@ -6,22 +6,34 @@ The bundled design tools cover CAD and KiCad. [Pip](pip/README.md) shows both in
 
 ## Choose the exchange
 
-The [Altium Designer preview](altium.md) uses the same mechanical and purchasing interfaces as KiCad. Keep the board in its original editor and match each export to the saved variant.
-
 | Source | Bring into the workspace | What happens here | Where the next edit belongs |
 | --- | --- | --- | --- |
 | FreeCAD | Keep the FCStd document. [Export](https://www.freecad.org/manual/a-freecad-manual.pdf) the relevant solid bodies as STEP. | Measure fit directly or import the solids into a Python assembly. | Edit constraints and features in FreeCAD. Export the changed bodies again. |
 | Onshape | Record the document version, tab and configuration. [Export](https://cad.onshape.com/help/Content/File/exporting_files.htm) the selected parts or assembly as STEP. | Check the installed pose against a board, fixture or keepout. | Make the change in the document. Save the new version and repeat the export. |
 | Python CAD | Keep the build123d source, parameters and dependencies. | Generate editable designs, STEP, print meshes and an assembly viewer. Remeasure exports on rebuild. | Edit the source or requirements and build in a fresh directory. |
 | KiCad | Keep the project, libraries and saved board together. | [Wire or route specified connections](circuit-authoring.md), run [native checks and exports](board-design.md) and carry the result into fit and purchasing. Requires KiCad. | Use the schematic and PCB editors for the rest of the design. Save refilled zones and rerun checks. |
-| Altium Designer | Start with [paired import files](altium-design.md) or a saved local project and variant. | Compare pins, [stage placement and routes](altium-layout.md) and [check and package outputs](altium-release.md). | Use Designer for import, edits, synchronization, repours, native checks and Output Jobs. Follow the [Windows checklist](altium-qualification.md). |
-| Other board editors | Bring a populated STEP, variant, BOM, placements and native reports. | Measure mechanical fit. Map supplied tables to the [purchasing fields](procurement.md). | Check rules, connectivity, stack and outputs in the original editor. |
+| Altium Designer | Bring the saved variant, populated STEP, BOM, placements and native reports. If available, include the [reviewed snapshot](#receive-an-altium-snapshot) and its separate digest. | Check the snapshot, measure fit, reconcile purchasing and trace affected work. | Return edits, pin comparisons and rule checks to the board owner or the optional Altium plugin. |
+| Other board editors | Bring populated STEP, variant, BOM, placements and native reports. | Measure mechanical fit and map supplied tables to [purchasing fields](procurement.md). | Check rules, connectivity, stack and outputs in the original editor. |
 | Simulation or a custom calculation | Keep the exact geometry or dataset, mesh or input deck, loads, units, tool version, script and result. | [Prepare or review the analysis](simulation.md), run it where the solver is available and record the inputs and outputs. | Rerun the solver or script after relevant changes. Review assumptions, convergence and acceptance limits. |
 | PLM and supplier systems | Export item IDs, revisions, variants, quantities and effectivity. Keep drawings, dated offers and original column names. | Map to the parts catalog, reconcile fitted and ordered quantities and prepare a local request for review. | Review substitutions, lifecycle state and changes in PLM. Release, upload and purchase separately with authorization. |
 
-For a live edit outside KiCad, use the owning application or an authorized connector already available in the workspace. Record exactly what it read or changed. Keep a portable export for the next engineer. STEP carries shape. Preserve constraints, mates, tolerances and electrical intent in their original sources.
+For a live edit outside KiCad, use the owning application or an authorized connector already available in the workspace. Record exactly what it read or changed. This package supplies file exchange for those tools. Keep a portable export for the next engineer. STEP carries shape. Preserve constraints, mates, tolerances and electrical intent in their original sources.
 
 [Repeat the file checks](step-examples.md) with published FreeCAD and Onshape solids and two Altium project exports.
+
+## Receive an Altium snapshot
+
+For a fit question alone, use the approved [populated STEP](https://www.altium.com/documentation/altium-designer/design-tools-interfacing/mechanical-data-import-export), revision, installation transform and clearance limit. No other plugin is required. For a full internal review, the board owner can use the standalone Altium plugin to capture one saved variant and verify the normalized tables against the originals. Request the complete capture folder and the manifest SHA-256 retained separately at review. The fabrication ZIP and its receipt serve a different purpose.
+
+From the recipe root, set `PE_PLUGIN` to this plugin's installed directory and `REVIEWED_SHA256` to that independent digest. Check the received files before using them.
+
+```sh
+python3.14 -IS "$PE_PLUGIN/scripts/assembly_catalog/altium_handoff.py" boards/rev-b/manifest.json --expect-sha256 "$REVIEWED_SHA256"
+```
+
+Match the returned revision, variant, origin and STEP hash to the request. Stop on a mismatch. Missing STEP leaves fit open. This checks the archived bytes only. Ask the board owner to recheck the current source, native rules, synchronization and model coverage in Designer.
+
+For example, if J1 moves 2 mm, can we still insert the plug? Keep the original clearance requirement. [Measure the fit](fit.md) against the installed enclosure, [rebuild purchasing](procurement.md#bind-a-request-to-an-altium-snapshot) for that variant and [hand the decision back](handoffs.md) with the failing location and open checks. Keep source files and private libraries out of supplier packages.
 
 ## Check the mechanical boundary
 
@@ -90,7 +102,7 @@ The file check executes no supplied code. Matching hashes establish only that th
 
 `exchange.py check` compares each record directly with disk. Suppose one record links geometry to a mesh and another links that mesh to a deflection report. Editing the geometry leaves the old mesh and report untouched. The direct check flags the first record. The [impact tool](../tools/impact.py) follows both records using the recorded paths and hashes.
 
-For an [Altium snapshot](altium.md#bring-the-board-into-the-product), the manifest identifies the captured files. To trace a design change, use `exchange.py record` to link the saved board, schematic and variant settings to the exported STEP, BOM and placements. Record each downstream operation separately, using the same paths and file versions it consumed. For example, link the populated STEP and enclosure to the fit report, the BOM and placements to the purchasing workbook, and the geometry and load case to the simulation result. The impact tool follows these explicit records. It cannot infer dependencies from the snapshot alone.
+For an Altium board, record the source documents and variant inputs against the capture manifest, populated STEP, BOM and placements. Link the STEP and enclosure to the fit result, that result to dependent clearance studies, and the tables and sourcing data to the purchasing workbook. A board change can affect all four results. A supplier code edit alone should flag only purchasing. The impact tool follows explicit records and cannot infer these links from a snapshot.
 
 Run `python3 "$PE_PLUGIN/tools/impact.py" "$PROJECT"` at the root containing `inputs/records/`. To preview a change, append `--changed bracket.step` with a project-relative path. Repeat the flag for other inputs. This only reads the project.
 
