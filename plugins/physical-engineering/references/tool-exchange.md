@@ -2,12 +2,13 @@
 
 Keep the editable design in its native tool. Give Codex the revision, the exported files and the decision they need to support. A solid STEP is enough to ask whether a connector hits a wall. To move the connector, go back to the PCB layout. To order it, match its reference and package to an orderable part number.
 
-The bundled design tools cover CAD and KiCad. [Pip](pip/README.md) shows both in one project. For analysis, product lifecycle management (PLM) and supplier data, the plugin can keep track of files you supply. Live access and execution depend on separate tools.
+[Lantern 65 Studio](lantern-65-studio/README.md) shows how a KiCad board outline affects frame clearance and how a motor signal maps to the assembled aircraft. For analysis, product lifecycle management (PLM) and supplier data, the plugin can keep track of files you supply. Live access and execution depend on separate tools.
 
 ## Choose the exchange
 
 | Source | Bring into the workspace | What happens here | Where the next edit belongs |
 | --- | --- | --- | --- |
+| Siemens NX | Keep the native part with its owner. Take the placed enclosure and populated board STEP files, NX manifest, fit request and original request digest. | Inspect the asymmetric datum and solid counts. Run the [nominal fit](fit.md) with the requested minimum in a fresh directory and record both inputs. | For a failed fit, use the optional Siemens NX plugin or the NX owner to revise a copy and export again. No NX installation is needed here. |
 | FreeCAD | Keep the FCStd document. [Export](https://www.freecad.org/manual/a-freecad-manual.pdf) the relevant solid bodies as STEP. | Measure fit directly or import the solids into a Python assembly. | Edit constraints and features in FreeCAD. Export the changed bodies again. |
 | Onshape | Record the document version, tab and configuration. [Export](https://cad.onshape.com/help/Content/File/exporting_files.htm) the selected parts or assembly as STEP. | Check the installed pose against a board, fixture or keepout. | Make the change in the document. Save the new version and repeat the export. |
 | Python CAD | Keep the build123d source, parameters and dependencies. | Generate editable designs, STEP, print meshes and an assembly viewer. Remeasure exports on rebuild. | Edit the source or requirements and build in a fresh directory. |

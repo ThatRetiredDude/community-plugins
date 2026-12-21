@@ -1,6 +1,6 @@
 ---
 name: engineer-subsystem
-description: Design or revise hardware across CAD, KiCad PCB layout and simulation. Use existing native projects, build editable parts and assemblies, test interfaces and act on analysis findings.
+description: Design or revise mechanical parts, assemblies and PCBs. Use existing native projects, test fit and motion, and use simulation results to guide design changes.
 ---
 
 # Engineer a subsystem
@@ -9,6 +9,8 @@ Start with the user's design decision. Identify existing sources and the tool th
 
 Set `PE_PLUGIN` to the installed root, two directories above this skill directory. Write outputs in the user's workspace. Consult the [brief](../../references/brief-template.md) and [workflow](../../references/product-workflow.md). Resolve missing information from files and drawings first. Ask when ambiguity changes the design or acceptance criteria. Record provisional assumptions.
 
+For the Lantern 65 guard challenge, start with the [brief and editable dimensions](../../references/lantern-65-studio/revision/brief.md). Choose edits from the measured failures. Consult the worked example only after the run.
+
 ## Choose the shortest useful path
 
 - **Incoming work.** Read the [handoff](../../references/handoffs.md). Confirm the shared revision, what stays fixed and which native feature you own. Reconcile proposed changes before combining exports. Return the revised interface and evidence to the requester.
@@ -16,7 +18,7 @@ Set `PE_PLUGIN` to the installed root, two directories above this skill director
 - **Existing hardware files.** Follow the [exchange guide](../../references/tool-exchange.md). Respect the requested editor. Use available authorized native tools, or ask for the specific saved revision and exports needed. For FreeCAD, Onshape, Altium Designer and other editors, the packaged fit path takes solid STEP. Preserve native history, configuration and installation datums. Never imply a change to an external document from a local export.
 - **Altium boards.** Keep the editable project with the board owner. Use the optional Altium plugin for Designer-specific work if available. For integration, [receive the saved files](../../references/tool-exchange.md#receive-an-altium-snapshot) and preserve the installation pose and board revision.
 - **Fit only.** Inspect unfamiliar exports with `engineering.py inspect-step FILE`. Resolve incomplete models with the owning designer. Use [assembly-fit](../../references/fit.md) on the two installed solids with an explicit clearance requirement. Save the measured gap, closest points and any interference. No assembly recipe is required.
-- **A board.** Use [KiCad circuit tools](../../references/circuit-authoring.md) for supported wiring and explicit routes. Keep the placed and routed revisions. [Check and export](../../references/board-design.md) using matching native tools. For other editors preserve native reports and supplied files. A purchased module can enter directly through its drawing and model.
+- **A board.** Identify the source editor first. For a KiCad project, use [KiCad circuit tools](../../references/circuit-authoring.md) for supported wiring and explicit routes. Keep the placed and routed revisions. [Check and export](../../references/board-design.md) using matching native tools. For other editors, keep the native project in its original tool and use the relevant [exports and reports](../../references/tool-exchange.md#choose-the-exchange). A purchased module can enter directly through its drawing and model.
 - **A new assembly.** Write a [general recipe](../../references/assembly-designs.md) with the project's own geometry, placements, limits and catalog. Use the [imported display](../../references/imported-assembly.md) for external solids or [slot gauge](../../references/new-assembly.md) for an empty project. Only copy an example when requested. `assembly-init` copies a complete recipe.
 - **A single solid.** Follow the [custom part contract](../../references/custom-part.md). Use the study commands below.
 - **Supporting files from analysis, PLM or sourcing.** Use the user's approved tools and selected data. Preserve raw exports, explicit column mappings, configuration, units, date and assumptions. Review custom scripts before execution. When an external result matters, use `scripts/exchange.py record` to tie it to the actual inputs after producing or reviewing it. Recheck after edits. Map the installed items into the [purchasing workbook](../../references/procurement.md) if needed.
@@ -27,7 +29,7 @@ For a new product, identify the constraint most likely to change the architectur
 
 For CAD work, set `PE_RUNTIME` and prepare the [pinned runtime](../../references/assembly-designs.md#prepare-the-runtime-once) once. Review received executable code. Set axes, limits, tolerances and the source of each critical dimension before modeling. Keep estimated envelopes identifiable. Check at least one asymmetric feature and any missing package bodies.
 
-For a multi-part design, keep selected external files in `inputs/`, board projects in `boards/` and the editable generator in `geometry/`. Review all attachments and set `"include_inputs": true` if the recipe uses `inputs/`. Declare installed occurrences and checks in `assembly.json`. Include unsupported requirements and how to assess them in `handoff.md`. Build in a fresh directory.
+For a multi-part design, keep selected external files in `inputs/`, board projects in `boards/` and the editable generator in `geometry/`. Review all attachments and set `"include_inputs": true` if the recipe uses `inputs/`. Declare installed occurrences and checks in `assembly.json`. For a [purely mechanical assembly](../../references/new-assembly.md), set `"mechanical_only": true` in `assembly.json` and omit `boards.md`. Otherwise include board notes in `boards.md`. Include unsupported requirements and how to assess them in `handoff.md`. Build in a fresh directory.
 
 ```sh
 python3 "$PE_PLUGIN/scripts/engineering.py" assembly-build my-design delivery-a

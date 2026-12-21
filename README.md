@@ -66,6 +66,13 @@ To fetch only Autodesk Fusion interoperability, use:
 plugins/autodesk-fusion
 ```
 
+To fetch only Siemens NX, use:
+
+```text
+.agents/plugins
+plugins/siemens-nx
+```
+
 To fetch only Physical Engineering, use:
 
 ```text
@@ -101,6 +108,9 @@ codex plugin add altium@community-plugins
 # Or install the Fusion interoperability preview (starts in synthetic fixture mode).
 codex plugin add autodesk-fusion@community-plugins
 
+# Or explore the offline NX connector study and local STEP checks.
+codex plugin add siemens-nx@community-plugins
+
 # Or connect mechanical, board, analysis and sourcing work in a local project.
 codex plugin add physical-engineering@community-plugins
 ```
@@ -126,7 +136,8 @@ are picked up.
 | [React Native to SwiftUI](plugins/react-native-to-swiftui/README.md)           | Plan a bounded React Native/Expo feature migration, then port one explicitly approved slice with deterministic SwiftUI parity checks. | [Guide](plugins/react-native-to-swiftui/README.md) |
 | [Altium](plugins/altium/README.md) | Compare schematic and PCB pins, stage changes on copies and check manufacturing exports. | [Find the reversed LED](plugins/altium/README.md#safe-first-run) |
 | [Autodesk Fusion](plugins/autodesk-fusion/README.md) | Connect typed CAD/CAM operations, scoped Autodesk data, reviewed cloud recipes and engineering evidence; live qualification required. | [Guide](plugins/autodesk-fusion/README.md) |
-| [Physical Engineering](plugins/physical-engineering/README.md) | Design parts and KiCad boards together. Check fit, run simulations and trace which results a revision affects. | [Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md) · [Compare two solvers](plugins/physical-engineering/references/lantern-65-studio/README.md#3-compare-two-simulations) · [Examples](docs/media/physical-engineering/README.md) |
+| [Siemens NX](plugins/siemens-nx/README.md) | Review an NX part change, compare material and verify fit. Native operations require licensed Windows qualification. | [The 2 mm shift](plugins/siemens-nx/examples/port-shift/README.md) |
+| [Physical Engineering](plugins/physical-engineering/README.md) | Design parts and assemblies, check fit and motion, and trace which results a revision affects. | [Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md) · [Watch the flight](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll) · [Examples](docs/media/physical-engineering/README.md) |
 | [PCBA Engineering](plugins/pcba-engineering/README.md) | Reconcile assembly data, apply bounded revisions, and independently verify an offline PCBA handoff. | [Guide](plugins/pcba-engineering/README.md) · [2:27 demo](docs/media/pcba-engineering/README.md) |
 
 Grafana Observability requires Codex and Node.js 22.19 or newer. Its manifest
@@ -178,33 +189,21 @@ independent qualification; installation grants none of these.
 Use $setup-autodesk-fusion to check the synthetic fixture and explain the available connection modes. Do not connect to Autodesk or change a real model.
 ```
 
-Physical Engineering connects mechanical CAD, KiCad and simulation. Put a
-populated board into an assembly, measure interference and revise either design.
-When a connector moves, [trace the affected checks](plugins/physical-engineering/references/handoffs.md)
-and return the measurements to the board designer. You can also bring STEP
-exports from FreeCAD, Onshape, Altium Designer and other editors.
-
-**[Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md)** pairs a board fit experiment with two simulated flights.
-
-| [CAD fit](docs/media/physical-engineering/lantern-65-studio/fit/README.md) | [KiCad](plugins/physical-engineering/references/lantern-65-studio/README.md#2-trace-a-signal-to-a-physical-location) | [Recovery](docs/media/physical-engineering/lantern-65-studio/README.md#change-the-recovery-requirement) |
-| --- | --- | --- |
-| [<img src="plugins/physical-engineering/assets/lantern-exploded.jpg" width="280" alt="Exploded view of the frame and electronics">](docs/media/physical-engineering/lantern-65-studio/fit/README.md) | [<img src="plugins/physical-engineering/assets/lantern-board.jpg" width="280" alt="Populated Rev A board">](plugins/physical-engineering/references/lantern-65-studio/README.md#2-trace-a-signal-to-a-physical-location) | [<img src="plugins/physical-engineering/assets/lantern-65-studio.jpg" width="280" alt="Assembled Studio aircraft">](docs/media/physical-engineering/lantern-65-studio/README.md#change-the-recovery-requirement) |
-
-All four mounting holes line up, but the square board hits eight places on
-the frame. [Measure three outlines](docs/media/physical-engineering/lantern-65-studio/fit/README.md),
-then trace a command from the released controller to the installed motor.
-[Compare the flight data](plugins/physical-engineering/references/lantern-65-studio/README.md)
-in a fresh chat with the plugin installed.
+[Siemens NX](plugins/siemens-nx/README.md) includes a [six-case panel review](plugins/siemens-nx/examples/port-shift/README.md), a standalone STEP checker and a [licensed NXOpen exercise](plugins/siemens-nx/references/nxopen.md#run-the-licensed-test). In a fresh Codex session, try this with Node.js 22.19 or newer.
 
 ```text
-Use $verify-engineering-design with Lantern 65 Studio. Plot the MuJoCo
-and Isaac Sim measurements. How long after the pulse ended did each
-model take to settle within all three limits? Would 0.90 seconds be enough?
+Use $use-nx to review the 2 mm connector shift. Which panels can we keep, and can we recut existing stock? Keep Board B fixed.
 ```
 
-For a smaller bundled exercise, [build Pip](plugins/physical-engineering/references/pip/README.md)
-with KiCad 9.0.2. For CAD alone, try the
-[enclosure](plugins/physical-engineering/README.md#first-measurement).
+Physical Engineering connects mechanical design, electronics and simulation. In **[Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md)**, follow one flight controller from the first fit check to a four-ring course in NVIDIA Isaac Sim on Brev.
+
+| [1. CAD](docs/media/physical-engineering/lantern-65-studio/fit/README.md) | [2. PCB Design](plugins/physical-engineering/references/lantern-65-studio/README.md#2-trace-a-signal-to-a-physical-location) | [3. Simulation](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll) |
+| --- | --- | --- |
+| [<img src="plugins/physical-engineering/assets/lantern-exploded.jpg" width="280" alt="Exploded view of the frame and electronics">](docs/media/physical-engineering/lantern-65-studio/fit/README.md) | [<img src="plugins/physical-engineering/assets/lantern-board.jpg" width="280" alt="Populated Rev A board">](plugins/physical-engineering/references/lantern-65-studio/README.md#2-trace-a-signal-to-a-physical-location) | [<img src="plugins/physical-engineering/assets/lantern-takeoff.jpg" width="280" alt="Lantern 65 lifting off in Isaac Sim">](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll) |
+
+All four screws line up, but the square board hits the frame in eight places. [Compare three outlines](docs/media/physical-engineering/lantern-65-studio/fit/README.md), trace M4 to the front-left motor and [watch the flight](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll).
+
+At that motor, widening the guard caught a power lead. [See how Codex revised the assembly](plugins/physical-engineering/references/lantern-65-studio/revision/README.md) or [run the challenge](plugins/physical-engineering/README.md#revise-the-guard).
 
 ## Copy-paste Codex prompts
 
@@ -278,6 +277,7 @@ codex plugin add reviewops-auditor-benchmark@community-plugins
 codex plugin add altium@community-plugins
 codex plugin add react-native-to-swiftui@community-plugins
 codex plugin add autodesk-fusion@community-plugins
+codex plugin add siemens-nx@community-plugins
 codex plugin add physical-engineering@community-plugins
 
 # Remove the configured marketplace source.
@@ -328,7 +328,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to add or update a plugin,
 repository is Apache-2.0 licensed; individual plugins may carry their own
 license and third-party notices.
 
-External contributions use pull requests from forks. CDE code owners review
-the latest changes, and contributions must satisfy the CLA, test, and security
-requirements before merging. Maintainers follow the
+External contributors submit pull requests from forks. All non-owner PRs
+require [human code-owner approval](SECURITY.md#code-owner-approval) on
+the latest revision. CLA, test and security requirements apply to every PR.
+Maintainers follow the
 [repository access and merge policy](docs/maintainer-guide.md).
