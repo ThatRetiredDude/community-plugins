@@ -48,6 +48,9 @@ public final class Bridge implements AutoCloseable {
     private static final long MAX_ARTIFACT_STORAGE_BYTES=1024L*1024*1024;
     private static final int MAX_REQUESTS=20000,MAX_PLANS=128,MAX_ARTIFACT_METADATA=128;
     private static final long MAX_JOURNAL_BYTES=512L*1024*1024,PLAN_TTL_NANOS=TimeUnit.MINUTES.toNanos(5);
+    // A processor step can force several action records. Leave a margin before
+    // expiry without extending authority or weakening the per-action fences.
+    private static final long JOB_LEASE_RESERVE_NANOS=TimeUnit.MILLISECONDS.toNanos(500);
     private static final Gson GSON = new Gson();
     private static final Gson VACUUM_JSON = new com.google.gson.GsonBuilder().serializeNulls().create();
     private static final Set<String> READS = new HashSet<>(Arrays.asList(
@@ -1306,15 +1309,30 @@ public final class Bridge implements AutoCloseable {
                 while(true) {
                     synchronized(this) {
                         if(abortRequested) {setJobState("aborting");break;}
-                        if(pauseRequested || owner!=epoch || session==null || System.nanoTime()>=sessionDeadline) {setJobState("pause_requested");break;}
+                        long remaining=sessionDeadline-System.nanoTime();
+                        if(pauseRequested || owner!=epoch || session==null || remaining<=0) {setJobState("pause_requested");break;}
                         if(journalFault)throw new Fault("JOURNAL_FAULT","Journal unavailable");
+                        if(!singleStep && remaining<=JOB_LEASE_RESERVE_NANOS) {
+                            // Wait only at a clean boundary. Release the monitor so a
+                            // renewal, pause or abort can be processed while we wait.
+                            TimeUnit.NANOSECONDS.timedWait(this,Math.min(remaining,TimeUnit.MILLISECONDS.toNanos(25)));
+                            continue;
+                        }
                         if(!localCleanup)boardLoads.requireRevision(validatedBoardLoadRevision);
                         if(guiOwnership!=null)simulatorGuard();
                     }
                     vacuumJobGuard(id,owner,localCleanup);requireVacuumNoFault();
                     nativeWorkDispatched=true;
                     long step;
-                    synchronized(this){Map<String,Object> op=operations.get(id);step=((Number)op.getOrDefault("native_steps_started",0)).longValue()+1;event("native_step_intent",map("operation_id",id,"step_index",step));op.put("native_steps_started",step);op.put("native_effect_pending",true);op.put("native_effect_kind","native-job-step");}
+                    synchronized(this){
+                        // Validation above may have consumed the remaining budget.
+                        if(abortRequested || pauseRequested || owner!=epoch || session==null ||
+                            sessionDeadline-System.nanoTime()<=(singleStep?0:JOB_LEASE_RESERVE_NANOS))continue;
+                        Map<String,Object> op=operations.get(id);
+                        step=((Number)op.getOrDefault("native_steps_started",0)).longValue()+1;
+                        event("native_step_intent",map("operation_id",id,"step_index",step));
+                        op.put("native_steps_started",step);op.put("native_effect_pending",true);op.put("native_effect_kind","native-job-step");
+                    }
                     boolean more;
                     if(nativeLedger!=null){
                         try(NativeActionLedger.StepScope scope=nativeLedger.openStep(step)){more=nativeAction(()->machine.getPnpJobProcessor().next());scope.complete();}

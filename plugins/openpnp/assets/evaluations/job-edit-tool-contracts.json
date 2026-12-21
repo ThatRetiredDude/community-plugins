@@ -202,10 +202,10 @@
     "server_sha256": "f328aaf1421f264db693707ccb1c1a29083c0a5bac975a2c010216381b4b2d48",
     "tool_inputs_sha256": "ff4b09d08c6f57fbb474d22cd3ce35ca09d0fa2b09cfd0ef6cb49a03a2e3581a",
     "third_party_notices_sha256": "bde10a6d24eaad77dce6c85237a89e1e69a261992292dfb3a22380d2e71e6d5f",
-    "native_bridge_sha256": "070c833972fc4dfb6ad322adfc8f677f723aff583d0cdda88ccf5baaac228420",
+    "native_bridge_sha256": "1217b825c5fec409beaa8745d6af39aaca49e13fa6e199a0128bc31aa951e9ee",
     "native_runtime_manifest_sha256": "007f28c38d244186aec519de0d919b474b2dd54fc671883e8207c50ab75619de",
     "controller_history_helper_sha256": "8ad8c257013db2180ca89f6e2c72ba77689e666bbda01169e23e3e3bc4f98d51",
-    "native_publication": "pr5-qualification07-candidate",
+    "native_publication": "pr5-lease-recovery-candidate",
     "qualification_status": "assembled-unqualified",
     "historical_receipts_apply_to_this_build": false,
     "behavioral_qualification": false,
@@ -214,7 +214,7 @@
     "full_implementation_plan_completed": false,
     "uniform_fresh_skill_qualification": false,
     "sensing_recovery_workflow_qualification": false,
-    "scope": "Authored contract metadata only; these false qualification flags are not executed test results. Current artifact byte identities are updated together. Separate exact-build simulator evidence is recorded in tests/openpnp/evidence/pr5-qualification/final-candidate/summary.json; historical receipts do not qualify this candidate."
+    "scope": "Authored contract metadata only. The qualification07 evidence covers the earlier bridge, not this lease-recovery build. Qualification flags are not executed test results."
   },
   "prior_candidate_packaged_mcp": {
     "tool_count": 48,

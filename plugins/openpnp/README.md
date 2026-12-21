@@ -2,7 +2,7 @@
 
 Configure and operate the pinned OpenPnP native simulator through **61 typed MCP tools, 34 configuration change types and 14 skills**. This review candidate includes guarded configuration, native vision/motion/jobs, material and board loads, inspection records, and local sensing reconciliation with bounded crash/restart replacement. Read runtime capabilities before choosing a workflow.
 
-This revision passes 94 native OpenPnP programs, all 17 packaged MCP workflows, installed lifecycle, controller/history and nine scripted GUI routes on macOS ARM64. A separate matching-production campaign passes 14 JVM halts and 28 recoveries. Node 22.19.0, 24.20.0 and 26.0.0 each pass 416 Node tests and 84 Python harness tests, with 24 explicit Node skips. See [qualification and limitations](references/qualification.md) for exact artifacts and evidence boundaries.
+The simulator now waits at a [native step boundary](references/job-control-and-changeover.md) near supervision expiry. The [qualification07 results](references/qualification.md) describe the previous Bridge, not this build. Check the [build manifest](bridge/build-manifest.json) when comparing test results.
 
 **The full implementation plan remains unfinished: all R01–R18 are partial.** No physical machine is available. Manual desktop installation, uniform fresh evaluation of all fourteen skills, current performance and continuous endurance remain unqualified. Physical control is unsupported and unqualified in this candidate.
 

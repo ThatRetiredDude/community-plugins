@@ -74,6 +74,24 @@ public final class NativeJobSteppingTest {
    String nextJob=(String)succeed("prepare_job",mutation("canonical_job",canonical(part))).get("job_id");
    succeed("validate_job",mutation());op=await(call("step_job",mutation("job_id",nextJob)));String next=(String)op.get("operation_id");
    check("paused".equals(op.get("state"))&&steps(op)==1,"second job single-step initial boundary");
+   // Pin the remaining time *after* admission, before the executor can take
+   // the Bridge monitor. No sleeps or dependence on the simulated job speed.
+   JsonObject resume=mutation("operation_id",next);
+   java.lang.reflect.Field deadline=Bridge.class.getDeclaredField("sessionDeadline");
+   deadline.setAccessible(true);
+   synchronized(bridge){
+    op=call("resume_job",resume);
+    deadline.setLong(bridge,System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(250));
+   }
+   op=await(op);
+   check("paused".equals(op.get("state"))&&"cooperative-pause".equals(result(op).get("pause_reason")),
+     "expiring supervision pauses at a clean boundary, not inside a journaled action");
+   check(next.equals(op.get("operation_id"))&&steps(op)==1&&feeder.getFeedCount()==1,
+     "near-expiry resume starts no additional processor step or feed");
+   check(Boolean.TRUE.equals(((Map<?,?>)result(op).get("native_step_boundary")).get("standstill_confirmed")),
+     "lease pause confirms native standstill");
+   expect("SESSION_REQUIRED","renew_control_session",json("session_id",session,"ttl_seconds",300));
+   session=(String)read("request_control_session","request_id",UUID.randomUUID().toString(),"ttl_seconds",300).get("session_id");
    op=await(call("resume_job",mutation("operation_id",next)));
    check("succeeded".equals(op.get("state"))&&steps(op)>1&&next.equals(op.get("operation_id")),"ordinary resume continues stepped operation to completion");
    check(feeder.getFeedCount()==2&&((Number)result(op).get("placed")).intValue()==1,"resume has one additional feed and placement");

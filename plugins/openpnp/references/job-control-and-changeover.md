@@ -4,6 +4,8 @@ Resolve the requested job/revision, actual physical loads, validation scope, bat
 
 Start the native job once and follow its operation ID. For continuous execution use `openpnp_start_job`; for single-step execution begin with `openpnp_step_job` and the validated `job_id`. Do not implement an independent placement loop with one model call per motor move. Renew a supported client supervision lease while actively observing, within the existing scope/expiry.
 
+With 500 ms or less left on the supervision lease, continuous execution waits at the next native step boundary. Renew the still-valid session to continue, or pause or abort as needed. At expiry, wait for a confirmed pause and standstill before resuming the same operation ID under a fresh session. The margin does not extend the lease or protect a step already in progress. Never replay an `outcome_unknown` operation.
+
 ## Single-step simulator execution
 
 Use this only when the current native runtime advertises `openpnp_step_job`. Supply `session_id`, a new `request_id`, and the current `expected_config_revision`, plus exactly one of:

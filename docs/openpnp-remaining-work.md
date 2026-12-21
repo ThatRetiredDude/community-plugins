@@ -4,7 +4,7 @@ All R01–R18 remain partial. The current scope is a reviewable plugin for the p
 
 ## Simulator PR readiness
 
-The candidate has completed the local 94-program native campaign, all 17 packaged MCP workflows, installed lifecycle, controller/history, matching-production crash campaign, all nine scripted GUI routes and Node 22/24/26 root masters. Required hosted checks and repository review requirements must still be verified on the submitted PR head before merge. Local qualification and maintainer approval are separate evidence.
+The previous qualification07 Bridge completed the local 94-program native campaign, all 17 packaged MCP workflows, installed lifecycle, controller/history, matching-production crash campaign, all nine scripted GUI routes and Node 22/24/26 root masters. Repeat the applicable checks against the lease-recovery build; older results do not transfer. Required hosted checks and repository review requirements must still be verified on the submitted PR head before merge. Local qualification and maintainer approval are separate evidence.
 
 The mapped-axis homing postcondition defect described in the original source41 review is repaired in this revision. Focused regressions cover affected mapped-axis, backlash, nozzle-assembly and restore paths, returning native callbacks during apply/restore, and ordinary-control cases. This does not qualify arbitrary machine graphs or physical homing behavior.
 

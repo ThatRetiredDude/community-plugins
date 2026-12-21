@@ -2,7 +2,11 @@
 
 This review package has 61 tools, 34 typed configuration change types and 14 skills. PR #5's revised candidate includes configuration homing/fault fixes, dependency security updates and reproducible lifecycle and scripted GUI qualification. It targets pinned OpenPnP commit `5bd404cfc70f34103a3ca0fbb6b50c2b465f407c`; physical-machine control remains unsupported and unqualified.
 
-The tested Bridge SHA-256 is `070c833972fc4dfb6ad322adfc8f677f723aff583d0cdda88ccf5baaac228420`; the MCP SHA-256 is `f328aaf1421f264db693707ccb1c1a29083c0a5bac975a2c010216381b4b2d48`.
+The [current Bridge](../bridge/build-manifest.json) adds a [supervision margin](job-control-and-changeover.md) before starting another continuous step. Its results must be verified against this build, not inferred from earlier simulator runs.
+
+## Historical qualification07 results
+
+The qualification07 Bridge SHA-256 is `070c833972fc4dfb6ad322adfc8f677f723aff583d0cdda88ccf5baaac228420`; the MCP SHA-256 is `f328aaf1421f264db693707ccb1c1a29083c0a5bac975a2c010216381b4b2d48`.
 
 | Evidence | Result and boundary |
 | --- | --- |

@@ -8,7 +8,11 @@ The revision fixes configuration changes that could leave homing valid after axi
 
 The implemented simulator workflows include guarded configuration, camera/motion/calibration operations, job import and editing, native execution, material/board identity tracking, loaded-board inspection, sensing faults and explicitly authorized local recovery. Restart replacement reconstructs preserved native graphs under a fresh decision, observes source/load state and requires a separate continuation before new execution. Historical unknown operations and original placed history are preserved.
 
-## Current bounded evidence
+The [current Bridge](../plugins/openpnp/bridge/build-manifest.json) holds continuous execution at a step boundary during the last 500 ms of the lease. [NativeJobSteppingTest](../tests/openpnp/native/NativeJobSteppingTest.java) checks that expiry there causes a confirmed pause without a new step or feed, and that a fresh session can resume the original operation. In-flight actions retain their existing expiry and durability checks.
+
+## Historical qualification07 evidence
+
+The following results apply to the previous Bridge, not the lease-recovery build.
 
 | Campaign | Verified result |
 | --- | --- |
