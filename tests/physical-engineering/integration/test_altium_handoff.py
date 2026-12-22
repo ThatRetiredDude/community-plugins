@@ -1,5 +1,6 @@
 """Portable export contract. Opaque bytes exercise preservation, never native Designer."""
 import json
+import os
 from pathlib import Path
 import runpy
 import shutil
@@ -8,6 +9,7 @@ import sys
 import tempfile
 import unittest
 
+from support.tool_exchange import shell_examples
 from . import test_procurement
 
 
@@ -60,6 +62,26 @@ class Snapshot(unittest.TestCase):
             return
         self.assertEqual(p.returncode, 0, p.stderr)
         return json.loads(p.stdout)
+
+    def test_documented_snapshot_check_requires_reviewed_digest(self):
+        command, = shell_examples(PLUGIN, "Receive an Altium snapshot")
+        boards = self.root / "boards"
+        boards.mkdir()
+        digest = self.run_tool("capture", self.project, boards / "rev-b", *self.options)["manifest_sha256"]
+        shutil.rmtree(self.tool.parents[1])
+
+        def receive(reviewed):
+            return subprocess.run(["sh", "-ec", command], cwd=self.root, capture_output=True, text=True,
+                                  env={**os.environ, "PE_PLUGIN": str(PLUGIN), "REVIEWED_SHA256": reviewed},
+                                  timeout=30)
+
+        result = receive(digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = json.loads(result.stdout)
+        self.assertEqual((snapshot["revision"], snapshot["variant"]), ("B", "Desk"))
+        mismatch = receive("0" * 64)
+        self.assertEqual(mismatch.returncode, 1)
+        self.assertIn("differs from the expected manifest SHA-256", mismatch.stderr)
 
     def test_transfer_rejects_drift_and_unreviewed_files(self):
         digest = self.run_tool("capture", self.project, self.dest, *self.options)["manifest_sha256"]
